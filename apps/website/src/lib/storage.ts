@@ -1,0 +1,27 @@
+// @ts-nocheck
+// Public Supabase Storage URL base used by the website app for images that live in
+// the twin-cakery-images bucket. When the app points at the local Supabase stack,
+// this is the local public object URL. When it points at a hosted Supabase project,
+// rewrite this to the hosted public URL for the same bucket and path.
+export const SUPABASE_STORAGE_BASE =
+  'http://127.0.0.1:54331/storage/v1/object/public/twin-cakery-images';
+
+export const BRAND_LOGO =
+  `${SUPABASE_STORAGE_BASE}/brand/twin-cakery-logo.png`;
+export const FAVICON =
+  `${SUPABASE_STORAGE_BASE}/favicons/favicon.png`;
+export const ICON_192 =
+  `${SUPABASE_STORAGE_BASE}/favicons/icon-192.png`;
+export const ICON_512 =
+  `${SUPABASE_STORAGE_BASE}/favicons/icon-512.png`;
+export const ICON_MASKABLE_512 =
+  `${SUPABASE_STORAGE_BASE}/favicons/icon-maskable-512.png`;
+export const MOBILE_LOGO =
+  `${SUPABASE_STORAGE_BASE}/mobile/twin-cakery-logo.jpg`;
+export const BAKERY_HERO =
+  `${SUPABASE_STORAGE_BASE}/website/bakery-hero.jpg`;
+export const BAKING_CLASS =
+  `${SUPABASE_STORAGE_BASE}/website/baking-class.jpg`;
+export const CAKE_COLLECTION =
+  `${SUPABASE_STORAGE_BASE}/website/cake-collection.jpg`;
+

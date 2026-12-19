@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "Twin Cakery",
+    "slug": "twin-cakery-customer",
+    "version": "1.0.0",
+    "orientation": "portrait",
+          "icon": "./assets/images/logo.jpg",
+      "image_config": { "supabase_storage_key": "mobile/twin-cakery-logo.jpg" },
+    "scheme": "twincakery",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "backgroundColor": "#FFFBF5",
+      "image": "./assets/images/logo.jpg",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.twincakery.customer",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.twincakery.customer",
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFBF5",
+        "foregroundImage": "./assets/images/logo.jpg"
+      },
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_SMS",
+        "android.permission.VIBRATE"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/images/logo.jpg"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FFFBF5",
+          "image": "./assets/images/logo.jpg",
+          "imageWidth": 160,
+          "resizeMode": "contain"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

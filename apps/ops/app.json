@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Twin Cakery Ops",
+    "slug": "twin-cakery-ops",
+    "version": "1.0.0",
+    "orientation": "portrait",
+          "icon": "./assets/images/logo.jpg",
+      "image_config": { "supabase_storage_key": "mobile/twin-cakery-logo.jpg" },
+    "scheme": "twincakeryops",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "backgroundColor": "#FFFBF5",
+      "image": "./assets/images/logo.jpg",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.twincakery.ops",
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "com.twincakery.ops",
+      "adaptiveIcon": { "backgroundColor": "#FFFBF5", "foregroundImage": "./assets/images/logo.jpg" },
+      "permissions": ["android.permission.POST_NOTIFICATIONS", "android.permission.VIBRATE"]
+    },
+    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/images/logo.jpg" },
+    "plugins": [
+      "expo-router",
+      ["expo-splash-screen", { "backgroundColor": "#FFFBF5", "image": "./assets/images/logo.jpg", "imageWidth": 160, "resizeMode": "contain" }]
+    ],
+    "experiments": { "typedRoutes": false }
+  }
+}

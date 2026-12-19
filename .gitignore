@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.expo/
+.expo-shared/
+web-build/
+build/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+client_secret_*.json
+backups/
+.DS_Store
+*.log
+coverage/

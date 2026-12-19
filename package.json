@@ -1,0 +1,26 @@
+{
+  "name": "twin-cakery",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "typecheck:packages": "tsc -p packages/theme/tsconfig.json --noEmit && tsc -p packages/domain/tsconfig.json --noEmit && tsc -p packages/api-client/tsconfig.json --noEmit",
+    "typecheck:customer": "tsc -p apps/customer/tsconfig.json --noEmit",
+    "typecheck:ops": "tsc -p apps/ops/tsconfig.json --noEmit",
+    "typecheck:admin": "tsc -p apps/admin-web/tsconfig.json --noEmit",
+    "typecheck:website": "tsc -p apps/website/tsconfig.json --noEmit",
+    "test": "vitest run", "test:live": "vitest run tests/live-backend.test.ts tests/rls.test.ts",
+    "test:watch": "vitest",
+    "dev:customer": "npm run start --workspace apps/customer",
+    "dev:ops": "npm run start --workspace apps/ops",
+    "dev:admin": "npm run dev --workspace apps/admin-web",
+    "dev:website": "npm run dev --workspace apps/website"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
