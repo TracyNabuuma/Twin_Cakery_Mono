@@ -15,6 +15,8 @@ type CartState = {
   giftCardCode: string;
   redeemPoints: number;
   note: string;
+  guestDisplayName: string;
+  hasCompletedOnboarding: boolean;
   add: (productId: string, optionIds: string[], quantity?: number, note?: string) => void;
   setQuantity: (key: string, quantity: number) => void;
   remove: (key: string) => void;
@@ -27,6 +29,7 @@ type CartState = {
   setGiftCardCode: (code: string) => void;
   setRedeemPoints: (points: number) => void;
   setOrderNote: (note: string) => void;
+  markOnboardingComplete: () => void;
   addOrderItems: (order: Order) => void;
   clear: () => void;
 };
@@ -43,6 +46,8 @@ export const useCart = create<CartState>()(
       giftCardCode: '',
       redeemPoints: 0,
       note: '',
+      guestDisplayName: 'Guest',
+      hasCompletedOnboarding: false,
       add: (productId, optionIds, quantity = 1, note) =>
         set((state) => ({ lines: addCartLine(state.lines, { productId, optionIds, quantity, note }) })),
       setQuantity: (key, quantity) => set((state) => ({ lines: setLineQuantity(state.lines, key, quantity) })),
@@ -56,6 +61,7 @@ export const useCart = create<CartState>()(
       setGiftCardCode: (giftCardCode) => set({ giftCardCode }),
       setRedeemPoints: (redeemPoints) => set({ redeemPoints }),
       setOrderNote: (note) => set({ note }),
+      markOnboardingComplete: () => set({ hasCompletedOnboarding: true }),
       addOrderItems: (order) =>
         set((state) => ({
           lines: order.items.reduce(

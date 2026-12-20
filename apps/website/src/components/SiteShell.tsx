@@ -4,6 +4,7 @@ import { ArrowUpRight, Mail, MapPin, Menu, Moon, Phone, Sun, X } from 'lucide-re
 import { api } from '@twin-cakery/api-client';
 import { useThemeMode } from '@/lib/theme';
 import { useAsync } from '@/lib/hooks';
+import { BRAND_LOGO } from '@/lib/storage';
 
 export { ErrorBlock, LoadingBlock, Modal } from './ui';
 
@@ -30,7 +31,7 @@ function SiteHeader() {
     <header className="site-header">
       <div className="nav-wrap">
         <Link to="/" className="brand" aria-label="Twin Cakery home">
-          <img src="/twin-cakery-logo.png" alt="" width={42} height={42} />
+          <img src={BRAND_LOGO} alt="" width={42} height={42} loading="eager" />
           <span className="brand-text">
             <strong>Twin Cakery</strong>
             <small>Baked with love in Kampala</small>
@@ -102,7 +103,7 @@ function SiteFooter() {
         <div className="footer-grid">
           <div>
             <div className="footer-brand">
-              <img src="/twin-cakery-logo.png" alt="" width={36} height={36} />
+              <img src={BRAND_LOGO} alt="" width={36} height={36} loading="eager" />
               <strong>Twin Cakery</strong>
             </div>
             <p className="footer-note">

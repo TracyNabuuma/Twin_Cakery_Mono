@@ -1,10 +1,10 @@
 // @ts-nocheck
 // Public Supabase Storage URL base used by the website app for images that live in
-// the twin-cakery-images bucket. When the app points at the local Supabase stack,
-// this is the local public object URL. When it points at a hosted Supabase project,
-// rewrite this to the hosted public URL for the same bucket and path.
-export const SUPABASE_STORAGE_BASE =
-  'http://127.0.0.1:54331/storage/v1/object/public/twin-cakery-images';
+// the twin-cakery-images bucket. It follows the configured Supabase URL, so the same
+// build works against the local stack and a hosted project.
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || 'http://127.0.0.1:54331').replace(/\/$/, '');
+
+export const SUPABASE_STORAGE_BASE = `${SUPABASE_URL}/storage/v1/object/public/twin-cakery-images`;
 
 export const BRAND_LOGO =
   `${SUPABASE_STORAGE_BASE}/brand/twin-cakery-logo.png`;

@@ -64,7 +64,7 @@ export default function OrdersTab() {
           <EmptyState
             title="No orders yet"
             body={status === 'guest' ? 'Sign in to save your orders and reorder in one tap.' : 'When you place an order, it will show up here for easy reordering.'}
-            actionLabel="Browse menu"
+            actionLabel="Browse all cakes"
             onAction={() => router.push('/menu')}
           />
         ) : (

@@ -12,4 +12,5 @@ client_secret_*.json
 backups/
 .DS_Store
 *.log
+Twin Cakery architecture plan.md
 coverage/

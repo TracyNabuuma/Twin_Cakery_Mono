@@ -502,6 +502,9 @@ export function createOpsApi(store: StubStore): Pick<TwinApi, 'ops' | 'admin' | 
       await store.persist();
       return content;
     },
+    async uploadImage(path, dataUrl) {
+      return { path, url: dataUrl };
+    },
   };
 
   const publicApi: TwinApi['public'] = {

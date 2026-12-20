@@ -138,7 +138,7 @@ export default function ProductScreen() {
 
       <View style={[styles.stickyBar, { backgroundColor: theme.surface, borderTopColor: theme.border, paddingBottom: insets.bottom + 14 }]}>
         <Btn
-          label={soldOut ? 'Sold out' : missingMandatory ? 'Choose required options' : `Add to bag · ${formatUGX(unitPrice * quantity)}`}
+          label={soldOut ? 'Sold out' : missingMandatory ? 'Choose required options' : `Add to order · ${formatUGX(unitPrice * quantity)}`}
           variant="strong"
           disabled={soldOut || missingMandatory}
           onPress={onAdd}
@@ -146,9 +146,9 @@ export default function ProductScreen() {
       </View>
       {toast ? (
         <View style={{ position: 'absolute', top: 90, left: 20, right: 20, alignItems: 'center' }}>
-          <Toast message="Added to your bag" />
+          <Toast message="Added to your order" />
           <Pressable onPress={() => router.push('/cart')} style={{ marginTop: 8 }}>
-            <Text style={{ color: theme.accentText, fontWeight: '700' }}>View bag →</Text>
+            <Text style={{ color: theme.accentText, fontWeight: '700' }}>View order →</Text>
           </Pressable>
         </View>
       ) : null}

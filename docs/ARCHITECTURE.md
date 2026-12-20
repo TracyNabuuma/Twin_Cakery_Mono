@@ -276,7 +276,7 @@ export function useOtpAutofill(length: number, onCode: (code: string) => void) {
 | --- | --- | --- | --- |
 | Home | `(tabs)/home` | Cafe Javas home + 8 to 8 header | Avatar and welcome, logo, bell and **cart** at right; address and Delivery/Pickup pill; search; promo carousel; “You may like this” cards with + Add; floating Order now |
 | Menu | `(tabs)/menu` | Cafe Javas menu | Search, category cards with photo (Celebration cakes, Cupcakes, Pastries, ...), then subcategory chips and product rows |
-| Product | `product/[id]` | Cafe Javas product + 8 to 8 stock label | Photos, breadcrumb, price, quantity, size / flavor / filling options, optional extras (candles, topper, message on cake), “In stock” or “Ready in 24 hours”, sticky Add to bag |
+| Product | `product/[id]` | Cafe Javas product + 8 to 8 stock label | Photos, breadcrumb, price, quantity, size / flavor / filling options, optional extras (candles, topper, message on cake), “In stock” or “Ready in 24 hours”, sticky Add to order |
 | Custom cake | `custom` | New, in the Cafe Javas style | Occasion, servings, tiers, flavor, reference photos, message, date, budget. Submits a quote request |
 | Cart | `cart` | Cafe Javas Verify Order, simplified | See 5.5 |
 | Checkout | `checkout` | Cafe Javas Confirm & Pay + Gabfix payments | See section 6 |

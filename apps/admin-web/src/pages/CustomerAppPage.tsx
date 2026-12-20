@@ -1,16 +1,112 @@
-import { useState, type FormEvent } from 'react';
-import { Pencil, Plus } from 'lucide-react';
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { Pencil, Plus, Upload } from 'lucide-react';
 import { api } from '@twin-cakery/api-client';
 import type { Banner, PromoCode } from '@twin-cakery/domain';
 import { errorMessage, useAsync } from '@/lib/hooks';
 import { formatUGX } from '@/lib/format';
+import { BRAND_ANIMATION, BRAND_ANIMATION_PATH } from '@/lib/storage';
 import { Badge, Button, Card, EmptyState, ErrorBlock, Field, LoadingBlock, Modal, PageHead, Tabs } from '@/components/ui';
 import { useToast } from '@/components/Toast';
+
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+
+function readAsDataUrl(file: File) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('Could not read that file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function BrandAnimationCard() {
+  const { notify } = useToast();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [version, setVersion] = useState(0);
+  const [busy, setBusy] = useState(false);
+
+  async function replace(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (file.type !== 'image/gif') {
+      notify('Choose an animated GIF file.', 'error');
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      notify('Keep the GIF under 4 MB.', 'error');
+      return;
+    }
+    setBusy(true);
+    try {
+      const dataUrl = await readAsDataUrl(file);
+      await api.admin.uploadImage(BRAND_ANIMATION_PATH, dataUrl);
+      setVersion((v) => v + 1);
+      notify('Cake-slice animation replaced. Customers see it on the next app refresh.');
+    } catch (err) {
+      notify(errorMessage(err), 'error');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="card" style={{ marginBottom: 16 }}>
+      <div className="card-body" style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
+        <img
+          src={`${BRAND_ANIMATION}?v=${version}`}
+          alt="Cake-slice loading animation"
+          width={72}
+          height={72}
+          style={{ borderRadius: 12, background: 'var(--surface-2, #f7efe0)', objectFit: 'contain' }}
+        />
+        <div style={{ flex: 1, minWidth: 220 }}>
+          <div className="strong">Cake-slice animation</div>
+          <div className="small muted">
+            Shown on the customer app splash, onboarding, loading and empty states. Upload a new animated GIF to replace it.
+          </div>
+        </div>
+        <input ref={inputRef} type="file" accept="image/gif" style={{ display: 'none' }} onChange={(e) => void replace(e)} />
+        <Button variant="outline" loading={busy} onClick={() => inputRef.current?.click()}>
+          <Upload size={15} /> Replace GIF
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 function BannerModal({ initial, isNew, onClose, onSaved }: { initial: Banner; isNew: boolean; onClose: () => void; onSaved: () => void }) {
   const { notify } = useToast();
   const [draft, setDraft] = useState<Banner>(initial);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  async function uploadImage(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!['image/gif', 'image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      notify('Choose a GIF, PNG, JPEG or WebP image.', 'error');
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      notify('Keep the image under 4 MB.', 'error');
+      return;
+    }
+    setUploading(true);
+    try {
+      const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : file.type === 'image/gif' ? 'gif' : 'jpg';
+      const dataUrl = await readAsDataUrl(file);
+      const result = await api.admin.uploadImage(`banners/${draft.id}.${ext}`, dataUrl);
+      setDraft((prev) => ({ ...prev, image: result.url }));
+      notify('Banner image uploaded. Save the banner to apply it.');
+    } catch (err) {
+      notify(errorMessage(err), 'error');
+    } finally {
+      setUploading(false);
+    }
+  }
 
   async function save(event?: FormEvent) {
     event?.preventDefault();
@@ -59,9 +155,22 @@ function BannerModal({ initial, isNew, onClose, onSaved }: { initial: Banner; is
         <Field label="Subtitle" className="span-2">
           <input className="input" value={draft.subtitle} onChange={(e) => setDraft({ ...draft, subtitle: e.target.value })} />
         </Field>
-        <Field label="Image URL" className="span-2" hint="Leave blank for the gold placeholder.">
+        <Field label="Image URL" className="span-2" hint="Leave blank for the gold placeholder. Or upload a file below.">
           <input className="input" value={draft.image ?? ''} onChange={(e) => setDraft({ ...draft, image: e.target.value || null })} placeholder="https://…" />
         </Field>
+        <div className="span-2" style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+          {draft.image && (
+            <img
+              src={draft.image}
+              alt="Banner preview"
+              style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: 10, background: 'var(--surface-2, #f7efe0)' }}
+            />
+          )}
+          <input ref={fileRef} type="file" accept="image/gif,image/png,image/jpeg,image/webp" style={{ display: 'none' }} onChange={(e) => void uploadImage(e)} />
+          <Button size="sm" variant="outline" loading={uploading} onClick={() => fileRef.current?.click()}>
+            <Upload size={14} /> Upload image
+          </Button>
+        </div>
         <label className="span-2 inline-actions" style={{ gap: 6, cursor: 'pointer' }}>
           <input type="checkbox" checked={draft.active} onChange={(e) => setDraft({ ...draft, active: e.target.checked })} />
           <span>Active — show in the customer app</span>
@@ -225,6 +334,7 @@ export function CustomerAppPage() {
           </>
         }
       />
+      <BrandAnimationCard />
       {loading && !data && <LoadingBlock label="Loading customer app content…" />}
       {error && <ErrorBlock message={error} onRetry={reload} />}
       {data && (

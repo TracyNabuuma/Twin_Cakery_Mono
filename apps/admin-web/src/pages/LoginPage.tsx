@@ -5,6 +5,7 @@ import { useAuth } from '@/lib/auth';
 import { useThemeMode } from '@/lib/theme';
 import { Button, Field, LoadingBlock } from '@/components/ui';
 import { errorMessage } from '@/lib/hooks';
+import { BRAND_LOGO } from '@/lib/storage';
 
 export function LoginPage() {
   const { staff, loading, signIn } = useAuth();
@@ -56,7 +57,7 @@ export function LoginPage() {
       </button>
       <div className="login-card">
         <div className="login-brand">
-          <img src="/twin-cakery-logo.png" alt="Twin Cakery" />
+          <img src={BRAND_LOGO} alt="Twin Cakery" />
           <div>
             <div className="eyebrow">Twin Cakery</div>
             <h1>Operations center</h1>

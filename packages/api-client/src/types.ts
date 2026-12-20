@@ -268,6 +268,7 @@ export type TwinApi = {
     enrolments(): Promise<Enrolment[]>;
     siteContent(): Promise<SiteContent>;
     saveSiteContent(content: SiteContent): Promise<SiteContent>;
+    uploadImage(path: string, dataUrl: string): Promise<{ path: string; url: string }>;
   };
   public: {
     courses(): Promise<{ course: Course; sessions: CourseSession[] }[]>;

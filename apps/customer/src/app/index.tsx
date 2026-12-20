@@ -35,7 +35,7 @@ export default function SplashScreenRoute() {
   useEffect(() => {
     const timer = setTimeout(() => {
       if (onboardingDone) router.replace('/(tabs)/home');
-      else router.replace('/hello');
+      else router.replace('/onboarding');
     }, 1300);
     return () => clearTimeout(timer);
   }, [onboardingDone]);

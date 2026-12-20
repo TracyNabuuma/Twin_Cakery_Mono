@@ -134,6 +134,10 @@ export function createSupabaseApi(config: SupabaseConfig): TwinApi {
       enrolments: async () => post('/admin/enrolments', {}),
       siteContent: async () => post('/admin/siteContent', {}),
       saveSiteContent: async (content) => post('/admin/saveSiteContent', { content }),
+      uploadImage: async (path, dataUrl) => {
+        await post('/admin/uploadImage', { path, dataUrl });
+        return { path, url: `${config.url.replace(/\/$/, '')}/storage/v1/object/public/twin-cakery-images/${path}` };
+      },
     },
     public: {
       courses: async () => post('/public/courses', {}),

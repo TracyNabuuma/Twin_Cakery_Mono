@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useThemeMode } from '@/lib/theme';
+import { BRAND_LOGO } from '@/lib/storage';
 import type { ThemeMode } from '@twin-cakery/theme';
 
 type NavItem = { to: string; label: string; icon: ComponentType<{ size?: number }>; end?: boolean };
@@ -119,7 +120,7 @@ export function Layout() {
       {navOpen && <button type="button" className="nav-scrim" aria-label="Close navigation" onClick={() => setNavOpen(false)} />}
       <aside className={`sidebar ${navOpen ? 'is-open' : ''}`}>
         <div className="sidebar-head">
-          <img src="/twin-cakery-logo.png" alt="" className="brand-logo" />
+          <img src={BRAND_LOGO} alt="" className="brand-logo" />
           <div className="brand-text">
             <strong>Twin Cakery</strong>
             <span>Operations center</span>

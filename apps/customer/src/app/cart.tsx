@@ -53,7 +53,7 @@ export function useCartQuote() {
       setError('');
     } catch (err) {
       setQuote(null);
-      setError(err instanceof Error ? err.message : 'Could not price your bag.');
+      setError(err instanceof Error ? err.message : 'Could not price your order.');
     }
   }, [buildInput, cart.lines.length]);
 
@@ -111,9 +111,9 @@ export default function CartScreen() {
   if (cart.lines.length === 0) {
     return (
       <View style={{ flex: 1, backgroundColor: theme.bg }}>
-        <Header title="Your bag" />
+        <Header title="Your order" />
         <EmptyState
-          title="Your bag is empty"
+          title="Your order is empty"
           body="Browse the menu and add something sweet."
           actionLabel="Browse menu"
           onAction={() => router.replace('/menu')}
@@ -133,7 +133,7 @@ export default function CartScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
-      <Header title="Verify Order" />
+      <Header title="Verify order" />
       <ScrollView contentContainerStyle={{ paddingBottom: 130, paddingHorizontal: 16 }} keyboardShouldPersistTaps="handled" refreshControl={refreshControl}>
         <Pressable
           onPress={() => router.push('/schedule')}
@@ -150,7 +150,7 @@ export default function CartScreen() {
           <View style={[styles.errorBox, { backgroundColor: theme.surface, borderColor: theme.danger }]}>
             <Text style={{ color: theme.danger, fontWeight: '700' }}>
               {isItemUnavailableError(error)
-                ? 'One of the items in your bag is no longer available.'
+                ? 'One of the items in your order is no longer available.'
                 : error}
             </Text>
             {isItemUnavailableError(error) ? (
@@ -159,7 +159,7 @@ export default function CartScreen() {
                   It may have been removed from the menu or sold out.
                 </Text>
                 <Pressable onPress={() => router.replace('/menu')} style={[styles.errorAction, { marginTop: 8 }]}>
-                  <Text style={{ color: theme.primary, fontWeight: '700' }}>Keep bag and browse menu</Text>
+                  <Text style={{ color: theme.primary, fontWeight: '700' }}>Keep order and browse menu</Text>
                 </Pressable>
               </>
             ) : (
@@ -172,17 +172,15 @@ export default function CartScreen() {
 
         {!error && cart.lines.length === 0 ? (
           <View style={[styles.emptyBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <Text style={{ color: theme.text, fontWeight: '700' }}>Your bag is empty</Text>
-            <Text style={{ color: theme.textMuted, fontSize: 13, marginTop: 4 }}>
-              Add a cake from the menu to keep reviewing here.
-            </Text>
+            <Text style={{ color: theme.text, fontWeight: '700' }}>Your order is empty</Text>
+            
             <Pressable onPress={() => router.replace('/menu')} style={[styles.errorAction, { marginTop: 8 }]}>
               <Text style={{ color: theme.primary, fontWeight: '700' }}>Browse menu</Text>
             </Pressable>
           </View>
         ) : null}
 
-        <Text style={[styles.section, { color: theme.text }]}>Please review your order</Text>
+        <Text style={[styles.section, { color: theme.text }]}></Text>
 
         {quote?.lines.map((line) => {
           const cartLine = cart.lines.find((l) => l.key === line.key);

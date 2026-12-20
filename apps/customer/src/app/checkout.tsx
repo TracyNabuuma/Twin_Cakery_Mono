@@ -1,6 +1,6 @@
 import { useFocusEffect, useRefreshControl } from '@/lib/refresh';
 import { router } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '@twin-cakery/api-client';
@@ -36,6 +36,16 @@ export default function CheckoutScreen() {
   const [formError, setFormError] = useState('');
   const [placed, setPlaced] = useState(false);
 
+  useEffect(() => {
+    const timer = setTimeout(() => setStatus(''), 4000);
+    return () => clearTimeout(timer);
+  }, [status]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (cart.lines.length === 0 && !placed) router.replace('/cart');
+    }, [cart.lines.length, placed]),
+  );
   useFocusEffect(
     useCallback(() => {
       if (cart.lines.length === 0 && !placed) router.replace('/cart');
@@ -84,6 +94,12 @@ export default function CheckoutScreen() {
       const idempotency = `order-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       setStatus('Placing your order…');
       const order = await api.orders.place(input, idempotency);
+      if (!order) {
+        setFormError('Could not place your order right now.');
+        setStatus('');
+        setPaying(false);
+        return;
+      }
 
       if (method === 'cash') {
         await api.payments.start(order.id, { method: 'cash', kind: 'full' }, `pay-${order.id}`);
@@ -124,10 +140,15 @@ export default function CheckoutScreen() {
     return (
       <View style={{ flex: 1, backgroundColor: theme.bg, padding: 24, justifyContent: 'center' }}>
         <Text style={{ color: theme.text, textAlign: 'center' }}>{error || 'Loading your order…'}</Text>
-        <Btn label="Back to bag" onPress={() => router.back()} style={{ marginTop: 16 }} />
+        <Btn label="Back to order" onPress={() => router.back()} style={{ marginTop: 16 }} />
       </View>
     );
   }
+  useEffect(() => {
+    if (placed) {
+      router.replace({ pathname: '/orders/[id]', params: { id: cart.lines[0]?.productId ?? '', placed: '1' } });
+    }
+  }, [placed, cart.lines]);
 
   const payLabel = method === 'cash'
     ? 'Place order · Pay cash on delivery'
@@ -212,7 +233,7 @@ export default function CheckoutScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: theme.text, fontWeight: '700' }}>{option.label}</Text>
                   <Text style={{ color: theme.textMuted, fontSize: 12 }}>
-                    {option.value === 'cash' && !quote.allowsCashOnDelivery ? 'Unavailable: your bag has made-to-order items' : option.note}
+                    {option.value === 'cash' && !quote.allowsCashOnDelivery ? 'Unavailable: your order has made-to-order items' : option.note}
                   </Text>
                 </View>
               </Pressable>

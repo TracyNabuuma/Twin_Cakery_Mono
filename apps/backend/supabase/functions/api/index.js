@@ -1422,6 +1422,41 @@ app.post('/public/pollEnrolmentPayment', async (c) => {
   return ok(c, mapIntent(updated));
 });
 
+const UPLOAD_BUCKET = 'twin-cakery-images';
+const UPLOAD_TYPES = { 'image/gif': 'gif', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+const UPLOAD_PATH = /^(brand|banners|promos|products|categories)\/[A-Za-z0-9][A-Za-z0-9._-]*(\/[A-Za-z0-9][A-Za-z0-9._-]*)*$/;
+app.post('/admin/uploadImage', async (c) => {
+  const body = await readBody(c);
+  const path = String(body.path ?? '').trim();
+  const dataUrl = String(body.dataUrl ?? '');
+  if (!UPLOAD_PATH.test(path) || path.includes('..')) throw new ApiError(400, 'Choose a valid image path.');
+  const match = /^data:(image\/[a-z+.-]+);base64,(.+)$/.exec(dataUrl);
+  if (!match) throw new ApiError(400, 'Send the image as a base64 data URL.');
+  const contentType = match[1];
+  if (!UPLOAD_TYPES[contentType]) throw new ApiError(400, 'Use a GIF, PNG, JPEG or WebP image.');
+  const bytes = Uint8Array.from(atob(match[2]), (ch) => ch.charCodeAt(0));
+  if (bytes.length === 0) throw new ApiError(400, 'The image file is empty.');
+  if (bytes.length > 4 * 1024 * 1024) throw new ApiError(413, 'Keep the image under 4 MB.');
+  const url = `${SUPABASE_URL.replace(/\/$/, '')}/storage/v1/object/${UPLOAD_BUCKET}/${path}`;
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: {
+      authorization: `Bearer ${SERVICE_KEY}`,
+      apikey: SERVICE_KEY,
+      'content-type': contentType,
+      'cache-control': 'max-age=60',
+      'x-upsert': 'true',
+    },
+    body: bytes,
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new ApiError(500, text || `Upload failed (${res.status})`);
+  }
+  return ok(c, { path });
+});
+
 app.get('/health', (c) => c.json({ ok: true, service: 'twin-cakery-api' }));
 
 Deno.serve(app.fetch);

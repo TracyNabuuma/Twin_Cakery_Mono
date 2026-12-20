@@ -89,7 +89,7 @@ Routes implemented and typechecked; web export bundles all routes:
   `orders` Reorder (active/past, view/reorder), `rewards` (points, level progress,
   levels, gift-card buy + list, points history), `more` (profile, links, sign out),
 - `product/[id]` (options single/multi with price deltas, quantity, stock label, sticky
-  Add to bag),
+  Add to order),
 - `schedule` (service type, address picker, car details, Order now vs Schedule with
   lead-time-aware date strip and hour slots),
 - `cart` (fulfilment line with Change, items + stepper + remove, note row, Goes well with

@@ -11,7 +11,7 @@ const FAQS = [
   { q: 'How do I know when my order is ready?', a: 'You will get a notification and the order screen updates through Received, Confirmed, Baking, Decorating, Ready and On the way. Pickup orders show Ready for pickup instead.' },
   { q: 'Can I cancel my order?', a: 'Yes, free of charge any time before baking starts. Open the order and tap Cancel order. After baking starts, please chat with us and a manager will review the request.' },
   { q: 'How does the deposit work for custom cakes?', a: 'Custom and large cakes can be paid with a deposit of at least 30% (minimum UGX 20,000). The balance is due before dispatch or at pickup.' },
-  { q: 'Can I pay cash?', a: 'Cash on delivery is offered only when every item in your bag is ready stock. Custom cakes take a deposit first and cannot be paid cash only.' },
+  { q: 'Can I pay cash?', a: 'Cash on delivery is offered only when every item in your order is ready stock. Custom cakes take a deposit first and cannot be paid cash only.' },
   { q: 'What is Bring to my car?', a: 'Choose Bring to my car at checkout and add your car make, colour and number plate. Park outside and tap "I\'ve arrived" on the order — our team gets an alert and brings your order out.' },
   { q: 'How do delivery fees work?', a: 'Delivery is charged by zone. Our team can adjust the fee on a single order if needed, and that change is logged.' },
   { q: 'How do rewards points work?', a: 'Earn 1 point for every UGX 1,000 paid. 100 points = UGX 5,000 off at checkout. Levels unlock extra benefits.' },
