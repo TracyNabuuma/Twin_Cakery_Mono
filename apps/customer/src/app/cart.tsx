@@ -9,7 +9,7 @@ import { formatUGX, formatSchedule, fulfilmentLabel, type Product } from '@twin-
 import { useTheme } from '@twin-cakery/theme/native';
 import { Header } from '@/components/Header';
 import { stockLabel } from '@/components/ProductCard';
-import { Btn, EmptyState, PlaceholderImage, Stepper } from '@/components/ui';
+import { Btn, EmptyState, ProductImage, Stepper } from '@/components/ui';
 import { useAddresses } from '@/store/addresses';
 import { linesToInputs, useCart } from '@/store/cart';
 import { useSession } from '@/store/session';
@@ -82,6 +82,7 @@ export default function CartScreen() {
   const setAddresses = useAddresses((s) => s.setItems);
   const session = useSession((s) => s.session);
   const { quote, error, refresh } = useCartQuote();
+  const removeLine = useCart((s) => s.remove);
   const [products, setProducts] = useState<Product[]>([]);
   const [noteOpen, setNoteOpen] = useState(Boolean(cart.note));
   const [noteDraft, setNoteDraft] = useState(cart.note);
@@ -103,6 +104,16 @@ export default function CartScreen() {
       };
     }, [refresh, session?.user.id, setAddresses]),
   );
+
+  // Drop saved cart lines whose product is no longer in the catalogue, so the badge
+  // and the cart screen never show items that cannot be ordered.
+  useEffect(() => {
+    if (products.length === 0) return;
+    const known = new Set(products.map((p) => p.id));
+    for (const line of cart.lines) {
+      if (!known.has(line.productId)) removeLine(line.key);
+    }
+  }, [products, cart.lines, removeLine]);
 
   const address = addresses.find((a) => a.id === cart.addressId) ?? addresses[0] ?? null;
   const inCart = useMemo(() => new Set(cart.lines.map((l) => l.productId)), [cart.lines]);
@@ -182,35 +193,40 @@ export default function CartScreen() {
 
         <Text style={[styles.section, { color: theme.text }]}></Text>
 
-        {quote?.lines.map((line) => {
-          const cartLine = cart.lines.find((l) => l.key === line.key);
-          if (!cartLine) return null;
+        {cart.lines.map((cartLine) => {
+          const line = quote?.lines.find((l) => l.key === cartLine.key);
+          const product = products.find((p) => p.id === cartLine.productId);
+          const productName = line?.productName ?? product?.name ?? cartLine.productId;
+          const optionLabels = line?.optionLabels ?? [];
+          const image = line?.image ?? product?.image ?? null;
           return (
-            <View key={line.key} style={[styles.itemCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <View key={cartLine.key} style={[styles.itemCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
               <View style={{ flexDirection: 'row', gap: 12 }}>
                 <View style={{ width: 72 }}>
-                  <PlaceholderImage label={line.productName} height={72} rounded={12} />
+                  <ProductImage image={image} label={productName} height={72} rounded={12} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: theme.text, fontWeight: '700' }}>{line.productName}</Text>
-                  {line.optionLabels.length > 0 ? (
+                  <Text style={{ color: theme.text, fontWeight: '700' }}>{productName}</Text>
+                  {optionLabels.length > 0 ? (
                     <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 2 }} numberOfLines={1}>
-                      {line.optionLabels.join(' · ')}
+                      {optionLabels.join(' · ')}
                     </Text>
                   ) : null}
-                  <Text style={{ color: theme.accentText, fontWeight: '700', marginTop: 6 }}>{formatUGX(line.lineTotal)}</Text>
+                  {line ? (
+                    <Text style={{ color: theme.accentText, fontWeight: '700', marginTop: 6 }}>{formatUGX(line.lineTotal)}</Text>
+                  ) : null}
                 </View>
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 }}>
                 <Pressable
-                  onPress={() => cart.remove(line.key)}
+                  onPress={() => cart.remove(cartLine.key)}
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
                   accessibilityLabel="Remove item"
                 >
                   <Trash2 size={16} color={theme.textMuted} />
                   <Text style={{ color: theme.textMuted, fontSize: 13 }}>Remove</Text>
                 </Pressable>
-                <Stepper value={line.quantity} onChange={(next) => cart.setQuantity(line.key, next)} />
+                <Stepper value={cartLine.quantity} onChange={(next) => cart.setQuantity(cartLine.key, next)} />
               </View>
             </View>
           );
@@ -247,7 +263,7 @@ export default function CartScreen() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingBottom: 4 }}>
           {upsell.map((product) => (
             <View key={product.id} style={[styles.upsellCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-              <PlaceholderImage label={product.name} height={80} rounded={12} />
+              <ProductImage image={product.image} label={product.name} height={80} rounded={12} />
               <Text style={{ color: theme.text, fontSize: 12, fontWeight: '700', marginTop: 6 }} numberOfLines={2}>
                 {product.name}
               </Text>

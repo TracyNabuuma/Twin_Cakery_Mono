@@ -9,7 +9,7 @@ import { fulfilmentLabel, type Banner, type Product } from '@twin-cakery/domain'
 import { useTheme } from '@twin-cakery/theme/native';
 import { BellButton, CartButton } from '@/components/Header';
 import { ProductCard } from '@/components/ProductCard';
-import { PlaceholderImage, SectionTitle } from '@/components/ui';
+import { ProductImage, SectionTitle } from '@/components/ui';
 import { useAddresses } from '@/store/addresses';
 import { useCart } from '@/store/cart';
 import { useSession } from '@/store/session';
@@ -127,7 +127,7 @@ export default function HomeScreen() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingTop: 16 }}>
           {banners.map((banner) => (
             <View key={banner.id} style={[styles.banner, { backgroundColor: theme.header, borderColor: theme.border }]}>
-              <PlaceholderImage label={banner.title} height={110} rounded={12} />
+              <ProductImage image={banner.image} label={banner.title} height={110} rounded={12} />
               <Text style={{ color: theme.text, fontWeight: '800', fontSize: 16, marginTop: 10 }}>{banner.title}</Text>
               <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 2 }}>{banner.subtitle}</Text>
               <Pressable onPress={() => router.push('/menu')} style={[styles.bannerBtn, { backgroundColor: theme.surface }]}>

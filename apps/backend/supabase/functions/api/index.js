@@ -1424,7 +1424,7 @@ app.post('/public/pollEnrolmentPayment', async (c) => {
 
 const UPLOAD_BUCKET = 'twin-cakery-images';
 const UPLOAD_TYPES = { 'image/gif': 'gif', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
-const UPLOAD_PATH = /^(brand|banners|promos|products|categories)\/[A-Za-z0-9][A-Za-z0-9._-]*(\/[A-Za-z0-9][A-Za-z0-9._-]*)*$/;
+const UPLOAD_PATH = /^(brand|banners|promos|products|categories|website|courses)\/[A-Za-z0-9][A-Za-z0-9._-]*(\/[A-Za-z0-9][A-Za-z0-9._-]*)*$/;
 app.post('/admin/uploadImage', async (c) => {
   const body = await readBody(c);
   const path = String(body.path ?? '').trim();

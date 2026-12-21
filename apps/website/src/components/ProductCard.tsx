@@ -1,55 +1,18 @@
-import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Clock3, ShoppingBag } from 'lucide-react';
 import type { Category, Product } from '@twin-cakery/domain';
 import { formatUGX, initialsOf } from '@/lib/format';
-import { CAKE_COLLECTION } from '@/lib/storage';
 
 export function ProductCard({ product, category }: { product: Product; category?: Category | undefined }) {
-  const imgRef = useRef<HTMLImageElement>(null);
-  const [imageMissing, setImageMissing] = useState(false);
-
   return (
     <article className="product-card">
       <div className="product-media">
         {product.image ? (
-          <img
-            ref={imgRef}
-            src={product.image}
-            alt={product.name}
-            loading="lazy"
-            onLoad={(event) => {
-              if (event.currentTarget) {
-                event.currentTarget.classList.add('is-loaded');
-              }
-            }}
-            onError={(event) => {
-              setImageMissing(true);
-              if (event.currentTarget) {
-                event.currentTarget.classList.add('is-missing');
-              }
-            }}
-          />
+          <img src={product.image} alt={product.name} loading="lazy" />
         ) : (
           <div className="product-placeholder" aria-hidden="true">
-            <span className="placeholder-text">{initialsOf(product.name)}</span>
-            <span className="placeholder-gif-label">Image upload required</span>
+            <span>{initialsOf(product.name)}</span>
           </div>
-        )}
-        {product.image && imageMissing && (
-          <>
-            <img
-              className="product-fallback"
-              src={CAKE_COLLECTION}
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-            />
-            <div className="product-placeholder" aria-hidden="true">
-              <span className="placeholder-text">{initialsOf(product.name)}</span>
-              <span className="placeholder-gif-label">Image upload required</span>
-            </div>
-          </>
         )}
         <div className="product-badges">
           {product.fulfilment === 'stock' ? (

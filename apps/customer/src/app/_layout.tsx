@@ -14,6 +14,8 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider, useTheme } from '@twin-cakery/theme/native';
+import { api } from '@twin-cakery/api-client';
+import { useCart } from '@/store/cart';
 import { useSession } from '@/store/session';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -45,6 +47,22 @@ export default function RootLayout() {
 function AppStack({ ready }: { ready: boolean }) {
   const { theme, name } = useTheme();
   const hydrated = useSession((s) => s.hydrated);
+  useEffect(() => {
+    if (!hydrated) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const products = await api.catalogue.list();
+        if (cancelled) return;
+        useCart.getState().prune(new Set(products.map((p: any) => p.id)));
+      } catch {
+        // ignore; cart pruning is best-effort
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [hydrated]);
   // Some platforms hydrate before the listener attaches; status is persisted, so wait a tick.
   useEffect(() => {
     if (!useSession.getState().hydrated) {

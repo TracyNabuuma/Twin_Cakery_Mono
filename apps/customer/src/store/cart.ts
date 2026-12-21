@@ -32,6 +32,7 @@ type CartState = {
   markOnboardingComplete: () => void;
   addOrderItems: (order: Order) => void;
   clear: () => void;
+  prune: (knownProductIds: Set<string>) => void;
 };
 
 export const useCart = create<CartState>()(
@@ -74,6 +75,8 @@ export const useCart = create<CartState>()(
         })),
       clear: () =>
         set({ lines: [], scheduledFor: null, promoCode: '', giftCardCode: '', redeemPoints: 0, note: '', carDetails: null }),
+      prune: (knownProductIds) =>
+        set((state) => ({ lines: state.lines.filter((line) => knownProductIds.has(line.productId)) })),
     }),
     {
       name: 'tc.cart',

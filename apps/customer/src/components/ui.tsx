@@ -234,8 +234,30 @@ export function SectionTitle({ title, actionLabel, onAction }: { title: string; 
 
 export { CakeSliceImage };
 
-export type DUMMY_SLICE_SOURCE = typeof import('../app/onboarding').DUMMY_SLICE_SOURCE;
-import { DUMMY_SLICE_SOURCE as DUMMY_SLICE_SOURCE_LOCAL } from '../app/onboarding';
+export function ProductImage({ image, label, height = 110, rounded = 16 }: { image?: string | null; label: string; height?: number; rounded?: number }) {
+  const { theme } = useTheme();
+  if (!image) {
+    return (
+      <View style={{ height, borderRadius: rounded, overflow: 'hidden', borderWidth: 1, borderColor: theme.border, backgroundColor: theme.header, alignItems: 'center', justifyContent: 'center' }}>
+        <Image source={require('../../assets/images/logo.jpg')} style={{ width: '100%', height: '100%' }} resizeMode="contain" />
+      </View>
+    );
+  }
+  return (
+    <View
+      style={{
+        height,
+        borderRadius: rounded,
+        overflow: 'hidden',
+        borderWidth: 1,
+        borderColor: theme.border,
+        backgroundColor: theme.header,
+      }}
+    >
+      <Image source={{ uri: image }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+    </View>
+  );
+}
 
 export function PlaceholderImage({ label, height = 120, rounded = 16 }: { label: string; height?: number; rounded?: number }) {
   const { theme, name } = useTheme();
@@ -244,7 +266,6 @@ export function PlaceholderImage({ label, height = 120, rounded = 16 }: { label:
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase() ?? '')
     .join('');
-  const source = DUMMY_SLICE_SOURCE_LOCAL;
   return (
     <View
       style={{
@@ -257,7 +278,6 @@ export function PlaceholderImage({ label, height = 120, rounded = 16 }: { label:
         borderColor: theme.border,
       }}
     >
-      <Image source={source} style={{ width: height * 0.5, height, borderRadius: rounded }} />
       <Text style={{ fontSize: Math.min(28, height / 3), fontWeight: '800', color: theme.accentText }}>{initials || 'TC'}</Text>
       <Text style={{ fontSize: 10, color: theme.textMuted, marginTop: 2 }}>Twin Cakery</Text>
     </View>
@@ -280,7 +300,5 @@ const styles = StyleSheet.create({
   track: { width: 46, height: 26, borderRadius: 999, justifyContent: 'center' },
   thumb: { width: 22, height: 22, borderRadius: 999 },
   emptyMark: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
-  emptyMarkImage: { width: 40, height: 40, alignSelf: 'center' },
   toast: { borderRadius: 999, paddingVertical: 10, paddingHorizontal: 18, alignSelf: 'center' },
-  placeholderImage: { width: 36, height: 36, alignSelf: 'center', marginBottom: 4 },
 });

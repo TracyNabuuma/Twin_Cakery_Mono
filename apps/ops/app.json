@@ -4,8 +4,10 @@
     "slug": "twin-cakery-ops",
     "version": "1.0.0",
     "orientation": "portrait",
-          "icon": "./assets/images/logo.jpg",
-      "image_config": { "supabase_storage_key": "mobile/twin-cakery-logo.jpg" },
+    "icon": "./assets/images/logo.jpg",
+    "image_config": {
+      "supabase_storage_key": "mobile/twin-cakery-logo.jpg"
+    },
     "scheme": "twincakeryops",
     "userInterfaceStyle": "automatic",
     "splash": {
@@ -16,18 +18,50 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.twincakery.ops",
-      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.twincakery.ops",
-      "adaptiveIcon": { "backgroundColor": "#FFFBF5", "foregroundImage": "./assets/images/logo.jpg" },
-      "permissions": ["android.permission.POST_NOTIFICATIONS", "android.permission.VIBRATE"]
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFBF5",
+        "foregroundImage": "./assets/images/logo.jpg"
+      },
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.VIBRATE"
+      ]
     },
-    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/images/logo.jpg" },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/images/logo.jpg"
+    },
     "plugins": [
       "expo-router",
-      ["expo-splash-screen", { "backgroundColor": "#FFFBF5", "image": "./assets/images/logo.jpg", "imageWidth": 160, "resizeMode": "contain" }]
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FFFBF5",
+          "image": "./assets/images/logo.jpg",
+          "imageWidth": 160,
+          "resizeMode": "contain"
+        }
+      ]
     ],
-    "experiments": { "typedRoutes": false }
+    "experiments": {
+      "typedRoutes": false
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "75f03242-ef63-4f29-a9f0-78c73b08210a"
+      }
+    }
   }
 }

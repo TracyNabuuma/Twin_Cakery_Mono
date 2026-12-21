@@ -16,7 +16,7 @@ import {
 } from '@twin-cakery/domain';
 import { useTheme } from '@twin-cakery/theme/native';
 import { Header } from '@/components/Header';
-import { Btn, Card, Toast } from '@/components/ui';
+import { Btn, Card, ProductImage, Toast } from '@/components/ui';
 import { useCart } from '@/store/cart';
 import { useSession } from '@/store/session';
 
@@ -151,7 +151,10 @@ export default function OrderTrackingScreen() {
         <Card style={{ marginBottom: 12 }}>
           <Text style={{ color: theme.text, fontWeight: '700', marginBottom: 8 }}>Items</Text>
           {order.items.map((item) => (
-            <View key={item.id} style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 }}>
+            <View key={item.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+              <View style={{ width: 44 }}>
+                <ProductImage image={item.image} label={item.productName} height={44} rounded={10} />
+              </View>
               <View style={{ flex: 1, paddingRight: 8 }}>
                 <Text style={{ color: theme.text, fontWeight: '600' }}>{item.quantity} × {item.productName}</Text>
                 {item.optionLabels.length > 0 ? <Text style={{ color: theme.textMuted, fontSize: 12 }}>{item.optionLabels.join(' · ')}</Text> : null}

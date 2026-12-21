@@ -4,8 +4,10 @@
     "slug": "twin-cakery-customer",
     "version": "1.0.0",
     "orientation": "portrait",
-          "icon": "./assets/images/logo.jpg",
-      "image_config": { "supabase_storage_key": "mobile/twin-cakery-logo.jpg" },
+    "icon": "./assets/images/logo.jpg",
+    "image_config": {
+      "supabase_storage_key": "mobile/twin-cakery-logo.jpg"
+    },
     "scheme": "twincakery",
     "userInterfaceStyle": "automatic",
     "splash": {
@@ -51,6 +53,16 @@
     ],
     "experiments": {
       "typedRoutes": false
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "4790b535-2461-4019-a447-3736d06e273c"
+      }
     }
   }
 }

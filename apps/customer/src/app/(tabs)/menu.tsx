@@ -1,12 +1,13 @@
 import { Search } from 'lucide-react-native';
+import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '@twin-cakery/api-client';
 import { formatUGX, type Category, type Product } from '@twin-cakery/domain';
 import { useTheme } from '@twin-cakery/theme/native';
 import { CartButton } from '@/components/Header';
-import { ProductCard } from '@/components/ProductCard';
+import { ProductImage } from '@/components/ui';
 import { Chip, EmptyState } from '@/components/ui';
 import { useFocusEffect, useRefreshControl } from '@/lib/refresh';
 
@@ -107,19 +108,19 @@ export default function MenuScreen() {
           ) : (
             <View style={{ gap: 12 }}>
               {filtered.map((product) => (
-                <View key={product.id} style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-                  <View style={{ width: 150 }}>
-                    <ProductCard product={product} width={150} />
+                <Pressable key={product.id} onPress={() => router.push(`/product/${product.id}`)} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+                  <ProductImage image={product.image} label={product.name} height={180} rounded={0} />
+                  <View style={styles.cardBody}>
+                    <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }} numberOfLines={2}>{product.name}</Text>
+                    <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 2 }} numberOfLines={2}>{product.description}</Text>
+                    <View style={styles.cardFoot}>
+                      <Text style={{ color: theme.accentText, fontWeight: '700', fontSize: 15 }}>{formatUGX(product.basePrice)}</Text>
+                      <Text style={{ color: theme.textMuted, fontSize: 11 }}>
+                        {product.fulfilment === 'made_to_order' ? `Ready in ${product.leadTimeHours}h` : product.stock && product.stock > 0 ? `${product.stock} left` : 'Out of stock'}
+                      </Text>
+                    </View>
                   </View>
-                  <View style={{ flex: 1, gap: 4 }}>
-                    <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>{product.name}</Text>
-                    <Text style={{ color: theme.textMuted, fontSize: 12 }} numberOfLines={2}>{product.description}</Text>
-                    <Text style={{ color: theme.accentText, fontWeight: '700', marginTop: 2 }}>{formatUGX(product.basePrice)}</Text>
-                    <Text style={{ color: theme.textMuted, fontSize: 11 }}>
-                      {product.fulfilment === 'made_to_order' ? `Made to order · ${product.leadTimeHours}h lead time` : product.stock && product.stock > 0 ? `On the shelf · ${product.stock} left` : 'Out of stock'}
-                    </Text>
-                  </View>
-                </View>
+                </Pressable>
               ))}
             </View>
           )}
@@ -140,5 +141,7 @@ function FlatListLike({ children, refreshControl }: { children: React.ReactNode;
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 12, gap: 10 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 999, borderWidth: 1, paddingHorizontal: 14, height: 46 },
-  row: { flexDirection: 'row', gap: 12, borderRadius: 16, borderWidth: 1, padding: 10 },
+  card: { borderRadius: 16, borderWidth: 1, overflow: 'hidden', marginBottom: 12 },
+  cardBody: { padding: 12, gap: 2 },
+  cardFoot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
 });

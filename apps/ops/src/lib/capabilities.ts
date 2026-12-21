@@ -12,13 +12,14 @@ export type Capability =
   | 'deliveries.view'
   | 'deliveries.manage'
   | 'chat.use'
-  | 'audit.view';
+  | 'audit.view'
+  | 'brand.manage';
 
 const BY_ROLE: Record<AppRole, Capability[]> = {
   admin: [
     'orders.view', 'orders.confirm', 'orders.create', 'orders.quote',
     'production.view', 'production.manage', 'stock.view', 'stock.adjust',
-    'deliveries.view', 'deliveries.manage', 'chat.use', 'audit.view',
+    'deliveries.view', 'deliveries.manage', 'chat.use', 'audit.view', 'brand.manage',
   ],
   production_manager: [
     'orders.view', 'orders.confirm', 'production.view', 'production.manage',

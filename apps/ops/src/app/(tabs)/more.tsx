@@ -1,12 +1,15 @@
 import { useRefreshControl } from '@/lib/refresh';
 import { router } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { api } from '@twin-cakery/api-client';
 import type { ThemeMode } from '@twin-cakery/domain';
 import { useTheme } from '@twin-cakery/theme/native';
 import { Btn, Card, Chip } from '@/components/ui';
 import { ROLE_LABEL, can } from '@/lib/capabilities';
+import { BRAND_ANIMATION, BRAND_ANIMATION_PATH } from '@/lib/storage';
 import { useStaffAuth } from '@/store/auth';
 
 const MODES: { value: ThemeMode; label: string }[] = [
@@ -14,6 +17,81 @@ const MODES: { value: ThemeMode; label: string }[] = [
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' },
 ];
+
+const MAX_GIF_BYTES = 4 * 1024 * 1024;
+
+function BrandAnimationCard() {
+  const { theme } = useTheme();
+  const [version, setVersion] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+
+  const upload = async (file: File) => {
+    if (file.type !== 'image/gif') {
+      setMessage('Choose an animated GIF file.');
+      return;
+    }
+    if (file.size > MAX_GIF_BYTES) {
+      setMessage('Keep the GIF under 4 MB.');
+      return;
+    }
+    setBusy(true);
+    setMessage('');
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error('Could not read that file.'));
+        reader.readAsDataURL(file);
+      });
+      await api.admin.uploadImage(BRAND_ANIMATION_PATH, dataUrl);
+      setVersion((v) => v + 1);
+      setMessage('Cake-slice animation replaced. Customers see it on the next app refresh.');
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'Could not upload the GIF.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const replace = () => {
+    if (Platform.OS !== 'web') {
+      setMessage('Open the admin dashboard in a browser to replace the GIF.');
+      return;
+    }
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/gif';
+    input.style.display = 'none';
+    document.body.appendChild(input);
+    input.onchange = () => {
+      const file = input.files?.[0];
+      document.body.removeChild(input);
+      if (file) void upload(file);
+    };
+    input.click();
+  };
+
+  return (
+    <Card>
+      <Text style={{ color: theme.text, fontWeight: '700', marginBottom: 4 }}>Cake-slice animation</Text>
+      <Text style={{ color: theme.textMuted, fontSize: 12, marginBottom: 10 }}>
+        Shown in the customer app splash, onboarding, loading and empty states. Upload a new animated GIF to replace it.
+      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Image
+          source={{ uri: `${BRAND_ANIMATION}?v=${version}` }}
+          style={{ width: 72, height: 72, borderRadius: 12, backgroundColor: theme.header }}
+          resizeMode="contain"
+        />
+        <View style={{ flex: 1 }}>
+          <Btn label="Replace GIF" variant="outline" small loading={busy} onPress={replace} />
+          {message ? <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 8 }}>{message}</Text> : null}
+        </View>
+      </View>
+    </Card>
+  );
+}
 
 export default function OpsMoreScreen() {
   const { theme, mode, setMode } = useTheme();
@@ -79,6 +157,8 @@ export default function OpsMoreScreen() {
             ))}
           </View>
         </Card>
+
+        {can(staff, 'brand.manage') ? <BrandAnimationCard /> : null}
 
         <Btn
           label="Sign out"

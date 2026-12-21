@@ -5,19 +5,9 @@ import type { Banner, PromoCode } from '@twin-cakery/domain';
 import { errorMessage, useAsync } from '@/lib/hooks';
 import { formatUGX } from '@/lib/format';
 import { BRAND_ANIMATION, BRAND_ANIMATION_PATH } from '@/lib/storage';
+import { ImageUploadField, MAX_IMAGE_BYTES, readAsDataUrl } from '@/components/ImageUpload';
 import { Badge, Button, Card, EmptyState, ErrorBlock, Field, LoadingBlock, Modal, PageHead, Tabs } from '@/components/ui';
 import { useToast } from '@/components/Toast';
-
-const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
-
-function readAsDataUrl(file: File) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error('Could not read that file.'));
-    reader.readAsDataURL(file);
-  });
-}
 
 function BrandAnimationCard() {
   const { notify } = useToast();
@@ -79,34 +69,6 @@ function BannerModal({ initial, isNew, onClose, onSaved }: { initial: Banner; is
   const { notify } = useToast();
   const [draft, setDraft] = useState<Banner>(initial);
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
-
-  async function uploadImage(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    if (!['image/gif', 'image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-      notify('Choose a GIF, PNG, JPEG or WebP image.', 'error');
-      return;
-    }
-    if (file.size > MAX_IMAGE_BYTES) {
-      notify('Keep the image under 4 MB.', 'error');
-      return;
-    }
-    setUploading(true);
-    try {
-      const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : file.type === 'image/gif' ? 'gif' : 'jpg';
-      const dataUrl = await readAsDataUrl(file);
-      const result = await api.admin.uploadImage(`banners/${draft.id}.${ext}`, dataUrl);
-      setDraft((prev) => ({ ...prev, image: result.url }));
-      notify('Banner image uploaded. Save the banner to apply it.');
-    } catch (err) {
-      notify(errorMessage(err), 'error');
-    } finally {
-      setUploading(false);
-    }
-  }
 
   async function save(event?: FormEvent) {
     event?.preventDefault();
@@ -155,22 +117,13 @@ function BannerModal({ initial, isNew, onClose, onSaved }: { initial: Banner; is
         <Field label="Subtitle" className="span-2">
           <input className="input" value={draft.subtitle} onChange={(e) => setDraft({ ...draft, subtitle: e.target.value })} />
         </Field>
-        <Field label="Image URL" className="span-2" hint="Leave blank for the gold placeholder. Or upload a file below.">
-          <input className="input" value={draft.image ?? ''} onChange={(e) => setDraft({ ...draft, image: e.target.value || null })} placeholder="https://…" />
-        </Field>
-        <div className="span-2" style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-          {draft.image && (
-            <img
-              src={draft.image}
-              alt="Banner preview"
-              style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: 10, background: 'var(--surface-2, #f7efe0)' }}
-            />
-          )}
-          <input ref={fileRef} type="file" accept="image/gif,image/png,image/jpeg,image/webp" style={{ display: 'none' }} onChange={(e) => void uploadImage(e)} />
-          <Button size="sm" variant="outline" loading={uploading} onClick={() => fileRef.current?.click()}>
-            <Upload size={14} /> Upload image
-          </Button>
-        </div>
+        <ImageUploadField
+          label="Banner image"
+          hint="Uploads to the shared bucket. Leave empty for the gold placeholder."
+          value={draft.image}
+          onChange={(image) => setDraft((prev) => ({ ...prev, image }))}
+          path={`banners/${draft.id}`}
+        />
         <label className="span-2 inline-actions" style={{ gap: 6, cursor: 'pointer' }}>
           <input type="checkbox" checked={draft.active} onChange={(e) => setDraft({ ...draft, active: e.target.checked })} />
           <span>Active — show in the customer app</span>

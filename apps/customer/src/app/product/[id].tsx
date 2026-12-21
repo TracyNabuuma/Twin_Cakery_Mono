@@ -8,7 +8,7 @@ import { formatUGX, optionPrice, type Product } from '@twin-cakery/domain';
 import { useTheme } from '@twin-cakery/theme/native';
 import { Header } from '@/components/Header';
 import { stockLabel } from '@/components/ProductCard';
-import { Btn, Chip, EmptyState, PlaceholderImage, Stepper, Toast } from '@/components/ui';
+import { Btn, Chip, EmptyState, ProductImage, Stepper, Toast } from '@/components/ui';
 import { useCart } from '@/store/cart';
 
 export default function ProductScreen() {
@@ -93,7 +93,7 @@ export default function ProductScreen() {
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
       <Header title={product.name} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 140 }} keyboardShouldPersistTaps="handled" refreshControl={refreshControl}>
-        <PlaceholderImage label={product.name} height={220} />
+        <ProductImage image={product.image} label={product.name} height={220} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 }}>
           <Text style={{ color: theme.textMuted, fontSize: 12 }}>
             Menu / {product.subcategory}

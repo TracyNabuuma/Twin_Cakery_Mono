@@ -4,6 +4,7 @@ import { api } from '@twin-cakery/api-client';
 import type { Category, OptionChoice, OptionGroup, Product } from '@twin-cakery/domain';
 import { errorMessage, useAsync } from '@/lib/hooks';
 import { formatUGX } from '@/lib/format';
+import { ImageUploadField } from '@/components/ImageUpload';
 import { Badge, Button, Card, EmptyState, ErrorBlock, Field, LoadingBlock, Modal, PageHead, Tabs } from '@/components/ui';
 import { useToast } from '@/components/Toast';
 
@@ -229,14 +230,13 @@ function ProductEditorModal({
               <input className="input" type="number" min={0} step={1} value={String(draft.leadTimeHours)} onChange={(e) => update({ leadTimeHours: Number(e.target.value) || 0 })} />
             </Field>
           )}
-          <Field label="Image URL" hint="Leave blank to show the initials placeholder.">
-            <input
-              className="input"
-              value={draft.image ?? ''}
-              onChange={(e) => update({ image: e.target.value.trim() || null })}
-              placeholder="https://…"
-            />
-          </Field>
+          <ImageUploadField
+            label="Product image"
+            hint="Shown on the website menu and in the customer app. Leave empty to show the initials placeholder."
+            value={draft.image}
+            onChange={(image) => update({ image })}
+            path={`products/${draft.id}`}
+          />
           <Field label="Tags" hint="Comma separated, e.g. bestseller, new">
             <input className="input" value={tagsInput} onChange={(e) => setTagsInput(e.target.value)} placeholder="bestseller" />
           </Field>
@@ -362,6 +362,7 @@ function CategoryEditorModal({
         ...draft,
         name: draft.name.trim(),
         description: draft.description.trim(),
+        image: draft.image?.trim() || null,
         displayOrder: Number(orderInput) || 0,
         subcategories: subsInput
           .split(',')
@@ -406,6 +407,13 @@ function CategoryEditorModal({
         <Field label="Subcategories" hint="Comma separated.">
           <input className="input" value={subsInput} onChange={(e) => setSubsInput(e.target.value)} placeholder="Birthday, Wedding" />
         </Field>
+        <ImageUploadField
+          label="Category image"
+          hint="Optional image shown for this category."
+          value={draft.image}
+          onChange={(image) => setDraft((prev) => ({ ...prev, image }))}
+          path={`categories/${draft.id}`}
+        />
       </form>
     </Modal>
   );

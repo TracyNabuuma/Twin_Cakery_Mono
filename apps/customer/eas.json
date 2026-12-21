@@ -1,0 +1,26 @@
+{
+  "cli": {
+    "version": ">= 28.5.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "distribution": "internal",
+      "env":{
+        "EXPO_PUBLIC_BACKEND":"supabase",
+        "EXPO_PUBLIC_SUPABASE_URL":"https://ugowxbsqidiwrbppweuc.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY":"sb_publishable_Zu6J2UtkDbY91L0NRtYGOQ_jd3Grpvg"
+      }
+    },
+    "production": {
+      "autoIncrement": true
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

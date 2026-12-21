@@ -5,6 +5,7 @@ import type { SiteContent } from '@twin-cakery/api-client';
 import type { Course, CourseSession, Enrolment } from '@twin-cakery/domain';
 import { errorMessage, useAsync } from '@/lib/hooks';
 import { formatDate, formatDateTime, formatUGX, toDateInput } from '@/lib/format';
+import { ImageUploadField } from '@/components/ImageUpload';
 import { Badge, Button, Card, CardHead, EmptyState, ErrorBlock, Field, LoadingBlock, Modal, PageHead, Tabs } from '@/components/ui';
 import { useToast } from '@/components/Toast';
 
@@ -81,9 +82,13 @@ function CourseModal({
         <Field label="Description" className="span-2">
           <textarea className="input" value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
         </Field>
-        <Field label="Image URL" className="span-2">
-          <input className="input" value={draft.image ?? ''} onChange={(e) => setDraft({ ...draft, image: e.target.value || null })} placeholder="https://…" />
-        </Field>
+        <ImageUploadField
+          label="Course image"
+          hint="Shown on the website courses page. Leave empty for the default photo."
+          value={draft.image}
+          onChange={(image) => setDraft((prev) => ({ ...prev, image }))}
+          path={`courses/${draft.id}`}
+        />
         <label className="span-2 inline-actions" style={{ gap: 6, cursor: 'pointer' }}>
           <input type="checkbox" checked={draft.published} onChange={(e) => setDraft({ ...draft, published: e.target.checked })} />
           <span>Published on the website</span>
@@ -306,9 +311,13 @@ export function WebsitePage() {
                     <Field label="Hero subtitle" className="span-2">
                       <input className="input" value={draft.hero.subtitle} onChange={(e) => setDraft({ ...draft, hero: { ...draft.hero, subtitle: e.target.value } })} />
                     </Field>
-                    <Field label="Hero image URL" className="span-2" hint="Leave blank for the placeholder.">
-                      <input className="input" value={draft.hero.image ?? ''} onChange={(e) => setDraft({ ...draft, hero: { ...draft.hero, image: e.target.value || null } })} placeholder="https://…" />
-                    </Field>
+                    <ImageUploadField
+                      label="Hero image"
+                      hint="Shown at the top of the website home page. Leave empty for the default photo."
+                      value={draft.hero.image}
+                      onChange={(image) => setDraft((prev) => (prev ? { ...prev, hero: { ...prev.hero, image } } : prev))}
+                      path="website/hero"
+                    />
                     <Field label="About text" className="span-2">
                       <textarea className="input" style={{ minHeight: 110 }} value={draft.about} onChange={(e) => setDraft({ ...draft, about: e.target.value })} />
                     </Field>

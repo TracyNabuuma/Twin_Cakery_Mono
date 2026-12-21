@@ -41,11 +41,12 @@ export default function CheckoutScreen() {
     return () => clearTimeout(timer);
   }, [status]);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (cart.lines.length === 0 && !placed) router.replace('/cart');
-    }, [cart.lines.length, placed]),
-  );
+  useEffect(() => {
+    if (placed) {
+      router.replace({ pathname: '/orders/[id]', params: { id: cart.lines[0]?.productId ?? '', placed: '1' } });
+    }
+  }, [placed, cart.lines]);
+
   useFocusEffect(
     useCallback(() => {
       if (cart.lines.length === 0 && !placed) router.replace('/cart');
@@ -144,12 +145,6 @@ export default function CheckoutScreen() {
       </View>
     );
   }
-  useEffect(() => {
-    if (placed) {
-      router.replace({ pathname: '/orders/[id]', params: { id: cart.lines[0]?.productId ?? '', placed: '1' } });
-    }
-  }, [placed, cart.lines]);
-
   const payLabel = method === 'cash'
     ? 'Place order · Pay cash on delivery'
     : `Pay ${formatUGX(kind === 'deposit' ? quote.depositDue : quote.total)}`;
