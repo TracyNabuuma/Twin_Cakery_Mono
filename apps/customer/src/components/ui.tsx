@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -236,7 +236,9 @@ export { CakeSliceImage };
 
 export function ProductImage({ image, label, height = 110, rounded = 16 }: { image?: string | null; label: string; height?: number; rounded?: number }) {
   const { theme } = useTheme();
-  if (!image) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => { setFailed(false); }, [image]);
+  if (!image || failed) {
     return (
       <View style={{ height, borderRadius: rounded, overflow: 'hidden', borderWidth: 1, borderColor: theme.border, backgroundColor: theme.header, alignItems: 'center', justifyContent: 'center' }}>
         <Image source={require('../../assets/images/logo.jpg')} style={{ width: '100%', height: '100%' }} resizeMode="contain" />
@@ -254,7 +256,7 @@ export function ProductImage({ image, label, height = 110, rounded = 16 }: { ima
         backgroundColor: theme.header,
       }}
     >
-      <Image source={{ uri: image }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+      <Image source={{ uri: image }} style={{ width: '100%', height: '100%' }} resizeMode="cover" onError={() => setFailed(true)} />
     </View>
   );
 }

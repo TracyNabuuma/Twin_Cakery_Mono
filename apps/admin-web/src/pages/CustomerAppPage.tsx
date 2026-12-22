@@ -123,6 +123,8 @@ function BannerModal({ initial, isNew, onClose, onSaved }: { initial: Banner; is
           value={draft.image}
           onChange={(image) => setDraft((prev) => ({ ...prev, image }))}
           path={`banners/${draft.id}`}
+          recommended="1200×500 px (wide)"
+          aspect={12 / 5}
         />
         <label className="span-2 inline-actions" style={{ gap: 6, cursor: 'pointer' }}>
           <input type="checkbox" checked={draft.active} onChange={(e) => setDraft({ ...draft, active: e.target.checked })} />

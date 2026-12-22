@@ -236,6 +236,8 @@ function ProductEditorModal({
             value={draft.image}
             onChange={(image) => update({ image })}
             path={`products/${draft.id}`}
+            recommended="800×800 px (square)"
+            aspect={1}
           />
           <Field label="Tags" hint="Comma separated, e.g. bestseller, new">
             <input className="input" value={tagsInput} onChange={(e) => setTagsInput(e.target.value)} placeholder="bestseller" />
@@ -413,6 +415,8 @@ function CategoryEditorModal({
           value={draft.image}
           onChange={(image) => setDraft((prev) => ({ ...prev, image }))}
           path={`categories/${draft.id}`}
+          recommended="400×400 px (square)"
+          aspect={1}
         />
       </form>
     </Modal>

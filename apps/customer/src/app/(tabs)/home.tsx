@@ -1,7 +1,8 @@
 import { useFocusEffect, useRefreshControl } from '@/lib/refresh';
 import { router } from 'expo-router';
 import { ChevronDown, MapPin, Search } from 'lucide-react-native';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '@twin-cakery/api-client';
@@ -30,28 +31,43 @@ export default function HomeScreen() {
   const [products, setProducts] = useState<Product[]>([]);
   const [addressPickerOpen, setAddressPickerOpen] = useState(false);
 
+  const load = useCallback(async () => {
+    try {
+      const [b, p] = await Promise.all([api.catalogue.banners(), api.catalogue.list()]);
+      setBanners(b);
+      setProducts(p);
+      const customerId = useSession.getState().session?.user.id;
+      if (customerId) {
+        const list = await api.addresses.list(customerId);
+        setAddresses(list);
+        if (!useCart.getState().addressId && list[0]) setAddressId(list[0].id);
+      }
+    } catch {
+      // ignore; keep last good data
+    }
+  }, [setAddresses, setAddressId]);
+
   useFocusEffect(
     useCallback(() => {
-      let cancelled = false;
-      (async () => {
-        const [b, p] = await Promise.all([api.catalogue.banners(), api.catalogue.list()]);
-        if (cancelled) return;
-        setBanners(b);
-        setProducts(p);
-        const customerId = useSession.getState().session?.user.id;
-        if (customerId) {
-          const list = await api.addresses.list(customerId);
-          if (!cancelled) {
-            setAddresses(list);
-            if (!useCart.getState().addressId && list[0]) setAddressId(list[0].id);
-          }
-        }
-      })();
-      return () => {
-        cancelled = true;
-      };
-    }, [setAddresses, setAddressId]),
+      void load();
+      return () => {};
+    }, [load]),
   );
+
+  useEffect(() => {
+    const channel = supabase
+      ? supabase
+          .channel('catalogue-home')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, () => void load())
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'banners' }, () => void load())
+          .subscribe()
+      : null;
+    const timer = setInterval(() => void load(), 5000);
+    return () => {
+      if (channel) supabase?.removeChannel(channel);
+      clearInterval(timer);
+    };
+  }, [load]);
 
   const name = status === 'authenticated' ? session?.user.firstName : status === 'guest' ? 'Guest' : 'Guest';
   const selectedAddress = addresses.find((a) => a.id === addressId) ?? addresses[0] ?? null;

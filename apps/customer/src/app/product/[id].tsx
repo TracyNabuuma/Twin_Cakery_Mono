@@ -1,6 +1,6 @@
 import { useFocusEffect, useRefreshControl } from '@/lib/refresh';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '@twin-cakery/api-client';
@@ -9,6 +9,7 @@ import { useTheme } from '@twin-cakery/theme/native';
 import { Header } from '@/components/Header';
 import { stockLabel } from '@/components/ProductCard';
 import { Btn, Chip, EmptyState, ProductImage, Stepper, Toast } from '@/components/ui';
+import { supabase } from '@/lib/supabase';
 import { useCart } from '@/store/cart';
 
 export default function ProductScreen() {
@@ -23,27 +24,45 @@ export default function ProductScreen() {
   const [quantity, setQuantity] = useState(1);
   const [toast, setToast] = useState(false);
 
+  const load = useCallback(async (_opts?: { silent?: boolean }) => {
+    const p = await api.catalogue.get(String(params.id));
+    setProduct((prev) => {
+      // Set default option selections only on first load for this product.
+      if (p && prev?.id !== p.id) {
+        const defaults: Record<string, string[]> = {};
+        for (const group of p.optionGroups) {
+          if (group.mandatory && group.kind === 'single' && group.choices[0]) defaults[group.id] = [group.choices[0].id];
+          else defaults[group.id] = [];
+        }
+        setSelected(defaults);
+      }
+      return p;
+    });
+    setLoaded(true);
+  }, [params.id]);
+
   useFocusEffect(
     useCallback(() => {
-      let cancelled = false;
-      api.catalogue.get(String(params.id)).then((p) => {
-        if (cancelled) return;
-        setProduct(p);
-        setLoaded(true);
-        if (p) {
-          const defaults: Record<string, string[]> = {};
-          for (const group of p.optionGroups) {
-            if (group.mandatory && group.kind === 'single' && group.choices[0]) defaults[group.id] = [group.choices[0].id];
-            else defaults[group.id] = [];
-          }
-          setSelected(defaults);
-        }
-      });
-      return () => {
-        cancelled = true;
-      };
-    }, [params.id]),
+      void load();
+    }, [load]),
   );
+
+  // Real-time: refresh this product when catalogue data changes.
+  useEffect(() => {
+    const channel = supabase
+      ? supabase
+          .channel(`catalogue-product-${String(params.id)}`)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, () => { void load({ silent: true }); })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'option_groups' }, () => { void load({ silent: true }); })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'option_choices' }, () => { void load({ silent: true }); })
+          .subscribe()
+      : null;
+    const poll = setInterval(() => { void load({ silent: true }); }, 5000);
+    return () => {
+      if (channel) supabase?.removeChannel(channel);
+      clearInterval(poll);
+    };
+  }, [load, params.id]);
 
   const optionIds = useMemo(() => Object.values(selected).flat(), [selected]);
   const unitPrice = useMemo(() => (product ? optionPrice(product, optionIds).unitPrice : 0), [product, optionIds]);

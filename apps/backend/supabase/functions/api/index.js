@@ -330,7 +330,7 @@ app.on(['GET', 'POST'], '/catalogue/list', async (c) => {
   const q = c.req.method === 'GET' ? { categoryId: c.req.query('categoryId'), subcategory: c.req.query('subcategory'), search: c.req.query('search'), fulfilment: c.req.query('fulfilment') } : (await readBody(c)).q ?? (await readBody(c));
   const body = c.req.method === 'GET' ? {} : await readBody(c);
   const query = c.req.method === 'GET' ? q : body.q ?? body;
-  const { data: products, error } = await admin.from('products').select('*, option_groups(*, option_choices(*))').eq('active', true).eq('catalogue_visible', true);
+  const { data: products, error } = await admin.from('products').select('*, option_groups(*, option_choices(*))').eq('active', true).eq('catalogue_visible', true).order('created_at', { ascending: true });
   if (error) throw new ApiError(500, error.message);
   const term = String(query?.search ?? '').trim().toLowerCase();
   const rows = (products ?? [])
@@ -1218,7 +1218,7 @@ app.post('/admin/saveGiftCard', async (c) => {
   return ok(c, mapGiftCard(data));
 });
 app.post('/admin/products', async (c) => {
-  const { data } = await admin.from('products').select('*, option_groups(*, option_choices(*))');
+  const { data } = await admin.from('products').select('*, option_groups(*, option_choices(*))').order('created_at', { ascending: true });
   return ok(c, (data ?? []).map(mapProduct));
 });
 app.post('/admin/saveProduct', async (c) => {

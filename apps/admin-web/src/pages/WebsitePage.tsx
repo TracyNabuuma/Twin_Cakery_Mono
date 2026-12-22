@@ -88,6 +88,8 @@ function CourseModal({
           value={draft.image}
           onChange={(image) => setDraft((prev) => ({ ...prev, image }))}
           path={`courses/${draft.id}`}
+          recommended="800×450 px (16:9)"
+          aspect={16 / 9}
         />
         <label className="span-2 inline-actions" style={{ gap: 6, cursor: 'pointer' }}>
           <input type="checkbox" checked={draft.published} onChange={(e) => setDraft({ ...draft, published: e.target.checked })} />
@@ -317,6 +319,8 @@ export function WebsitePage() {
                       value={draft.hero.image}
                       onChange={(image) => setDraft((prev) => (prev ? { ...prev, hero: { ...prev.hero, image } } : prev))}
                       path="website/hero"
+                      recommended="1920×600 px (wide)"
+                      aspect={1920 / 600}
                     />
                     <Field label="About text" className="span-2">
                       <textarea className="input" style={{ minHeight: 110 }} value={draft.about} onChange={(e) => setDraft({ ...draft, about: e.target.value })} />
