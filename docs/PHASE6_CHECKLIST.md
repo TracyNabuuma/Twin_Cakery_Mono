@@ -35,14 +35,15 @@ Date: 18 December 2026
   - `npm test` (10 passed, 7 skipped without env)
 - [x] Run type checks:
   - `npm run typecheck:packages && npm run typecheck:customer && npm run typecheck:ops && npm run typecheck:admin && npm run typecheck:website` (all passed 22 Dec 2026)
-- [ ] Do one end-to-end screen check with `BACKEND=supabase` (customer place order, ops confirm, admin sees order).
+- [x] End-to-end order flow with `BACKEND=supabase` at API level: customer places order, ops confirms, admin sees order (live-backend test, 22 Dec 2026).
+- [ ] Do one end-to-end screen check on a device with `BACKEND=supabase` (customer place order, ops confirm, admin sees order).
 - [x] Add a real auth plan for production (current dev auth is stub OTP `1234`). See `docs/PRODUCTION_AUTH_PLAN.md`.
 - [x] Move secrets out of app `.env` files before any shared deploy (use local secrets only). `.gitignore` already ignores `.env` and `.env.*` (keeps `.env.example`).
 
 ## Current block
 
 - (none) Docker and Supabase are running now. Live tests and RLS tests pass.
-- Remaining: end-to-end screen check with `BACKEND=supabase`, and production auth plan.
+- Remaining: device screen check with `BACKEND=supabase`, and uploading images for the 15 remote products that have none.
 
 ## Commands to resume (copy/paste)
 

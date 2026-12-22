@@ -1341,8 +1341,8 @@ function buildSiteContent(map) {
 
 // ---------- Public ----------
 app.post('/public/courses', async (c) => {
-  const { data: courses } = await admin.from('courses').select('*').eq('published', true);
-  const { data: sessions } = await admin.from('course_sessions').select('*');
+  const { data: courses } = await admin.from('courses').select('*').eq('published', true).order('id');
+  const { data: sessions } = await admin.from('course_sessions').select('*').order('starts_at');
   const now = Date.now();
   const result = (courses ?? []).map((co) => ({ course: { id: co.id, title: co.title, summary: co.summary, description: co.description, image: co.image, published: co.published }, sessions: (sessions ?? []).filter((s) => s.course_id === co.id && new Date(s.starts_at).getTime() > now).map((s) => mapSession(s, co.title)) }));
   return ok(c, result);
