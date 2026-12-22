@@ -12,8 +12,8 @@ describe.skipIf(!LIVE)('live supabase backend happy path', () => {
 
     const products = await api.catalogue.list();
     expect(products.length).toBeGreaterThan(0);
-    const cake = products.find((p) => p.id === 'prod-vanilla')!;
-    const croissant = products.find((p) => p.id === 'prod-croissant')!;
+    const cake = products.find((p) => p.id === 'p-classic-vanilla')!;
+    const croissant = products.find((p) => p.id === 'p-croissant')!;
     expect(cake).toBeTruthy();
     expect(croissant).toBeTruthy();
 
@@ -32,7 +32,7 @@ describe.skipIf(!LIVE)('live supabase backend happy path', () => {
       customerId: session.user.id,
       fulfilment: 'delivery' as const,
       lines: [
-        { productId: cake.id, optionIds: ['oc-van-medium', 'oc-van-vanilla'], quantity: 1 },
+        { productId: cake.id, optionIds: ['size-6', 'flav-vanilla'], quantity: 1 },
         { productId: croissant.id, optionIds: [], quantity: 2 },
       ],
       address: {
@@ -43,24 +43,24 @@ describe.skipIf(!LIVE)('live supabase backend happy path', () => {
       clientTotal: 1,
     };
     const quote = await api.orders.quote(input);
-    // 85000 + 15000 (medium) = 100000 for cake; croissant 6000*2 = 12000; subtotal 112000
-    expect(quote.subtotal).toBe(112000);
+    // 120000 (size 6, vanilla) for cake; croissant 8000*2 = 16000; subtotal 136000
+    expect(quote.subtotal).toBe(136000);
     expect(quote.deliveryFee).toBe(5000);
-    expect(quote.total).toBe(117000);
+    expect(quote.total).toBe(141000);
     expect(quote.allowsDeposit).toBe(true);
     expect(quote.allowsCashOnDelivery).toBe(false);
 
     const key = `idem-live-${Date.now()}`;
     const order = await api.orders.place(input, key);
-    expect(order.total).toBe(117000);
+    expect(order.total).toBe(141000);
     expect(order.status).toBe('AWAITING_CONFIRMATION');
     const replay = await api.orders.place(input, key);
     expect(replay.id).toBe(order.id);
 
     const payKey = `pay-live-${Date.now()}`;
     const intent = await api.payments.start(order.id, { method: 'mtn_momo', kind: 'deposit' }, payKey);
-    // 30% of 117000 = 35100
-    expect(intent.amount).toBe(35100);
+    // 30% of 141000 = 42300
+    expect(intent.amount).toBe(42300);
     const early = await api.payments.poll(intent.id);
     expect(early.status).toBe('pending');
 
@@ -70,7 +70,7 @@ describe.skipIf(!LIVE)('live supabase backend happy path', () => {
     expect(paid.status).toBe('paid');
     const afterPay = await api.orders.get(order.id);
     expect(afterPay?.paymentStatus).toBe('PARTIALLY_PAID');
-    expect(afterPay?.balanceDue).toBe(117000 - 35100);
+    expect(afterPay?.balanceDue).toBe(141000 - 42300);
 
     const confirmed = await api.ops.confirm(order.id, 'staff-admin');
     expect(confirmed.status).toBe('CONFIRMED');
@@ -98,7 +98,7 @@ describe.skipIf(!LIVE)('live supabase backend happy path', () => {
 
   it('shelf-only cash order and admin catalogue update', async () => {
     const api = createSupabaseApi({ url: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY });
-    const croissant = (await api.catalogue.list()).find((p) => p.id === 'prod-croissant')!;
+    const croissant = (await api.catalogue.list()).find((p) => p.id === 'p-croissant')!;
 
     const input = {
       customerId: null,

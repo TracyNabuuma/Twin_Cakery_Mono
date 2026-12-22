@@ -33,8 +33,8 @@ Date: 18 December 2026
   - `LIVE_BACKEND=1 npx vitest run tests/rls.test.ts` (5 passed)
 - [x] Fix any test failures, then run the normal tests:
   - `npm test` (10 passed, 7 skipped without env)
-- [ ] Run type checks:
-  - `npm run typecheck:packages && npm run typecheck:customer && npm run typecheck:ops && npm run typecheck:admin && npm run typecheck:website`
+- [x] Run type checks:
+  - `npm run typecheck:packages && npm run typecheck:customer && npm run typecheck:ops && npm run typecheck:admin && npm run typecheck:website` (all passed 22 Dec 2026)
 - [ ] Do one end-to-end screen check with `BACKEND=supabase` (customer place order, ops confirm, admin sees order).
 - [x] Add a real auth plan for production (current dev auth is stub OTP `1234`). See `docs/PRODUCTION_AUTH_PLAN.md`.
 - [x] Move secrets out of app `.env` files before any shared deploy (use local secrets only). `.gitignore` already ignores `.env` and `.env.*` (keeps `.env.example`).

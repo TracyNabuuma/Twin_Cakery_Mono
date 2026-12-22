@@ -1,7 +1,7 @@
 import { useFocusEffect, useRefreshControl } from '@/lib/refresh';
 import { router } from 'expo-router';
 import { ChevronDown, MapPin, Search } from 'lucide-react-native';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,6 +30,9 @@ export default function HomeScreen() {
   const [banners, setBanners] = useState<Banner[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [addressPickerOpen, setAddressPickerOpen] = useState(false);
+  const [bannerIndex, setBannerIndex] = useState(0);
+  const bannerScrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const bannerStep = 270 + 12;
 
   const load = useCallback(async () => {
     try {
@@ -68,6 +71,18 @@ export default function HomeScreen() {
       clearInterval(timer);
     };
   }, [load]);
+
+  useEffect(() => {
+    if (banners.length <= 1) return;
+    const timer = setInterval(() => {
+      setBannerIndex((prev) => {
+        const next = (prev + 1) % banners.length;
+        bannerScrollRef.current?.scrollTo({ x: next * bannerStep, animated: true });
+        return next;
+      });
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [banners.length]);
 
   const name = status === 'authenticated' ? session?.user.firstName : status === 'guest' ? 'Guest' : 'Guest';
   const selectedAddress = addresses.find((a) => a.id === addressId) ?? addresses[0] ?? null;
@@ -140,15 +155,28 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingTop: 16 }}>
+        <ScrollView
+          ref={bannerScrollRef}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          snapToInterval={bannerStep}
+          decelerationRate="fast"
+          onMomentumScrollEnd={(event) => {
+            const next = Math.round(event.nativeEvent.contentOffset.x / bannerStep);
+            setBannerIndex(Math.max(0, Math.min(banners.length - 1, next)));
+          }}
+          contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingTop: 16 }}
+        >
           {banners.map((banner) => (
-            <View key={banner.id} style={[styles.banner, { backgroundColor: theme.header, borderColor: theme.border }]}>
-              <ProductImage image={banner.image} label={banner.title} height={110} rounded={12} />
-              <Text style={{ color: theme.text, fontWeight: '800', fontSize: 16, marginTop: 10 }}>{banner.title}</Text>
-              <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 2 }}>{banner.subtitle}</Text>
-              <Pressable onPress={() => router.push('/menu')} style={[styles.bannerBtn, { backgroundColor: theme.surface }]}>
-                <Text style={{ color: theme.accentText, fontWeight: '700', fontSize: 12 }}>Explore</Text>
-              </Pressable>
+            <View key={banner.id} style={[styles.banner, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+              <ProductImage image={banner.image} label={banner.title} height={110} rounded={0} />
+              <View style={styles.bannerBody}>
+                <Text style={{ color: theme.text, fontWeight: '800', fontSize: 16 }}>{banner.title}</Text>
+                <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 2 }}>{banner.subtitle}</Text>
+                <Pressable onPress={() => router.push('/menu')} style={[styles.bannerBtn, { backgroundColor: theme.header }]}>
+                  <Text style={{ color: theme.accentText, fontWeight: '700', fontSize: 12 }}>Explore</Text>
+                </Pressable>
+              </View>
             </View>
           ))}
         </ScrollView>
@@ -184,7 +212,8 @@ const styles = StyleSheet.create({
   serviceBar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10 },
   servicePill: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 999, borderWidth: 1, paddingHorizontal: 14, height: 48 },
-  banner: { width: 270, borderRadius: 16, borderWidth: 1, padding: 12 },
+  banner: { width: 270, borderRadius: 16, borderWidth: 1, overflow: 'hidden' },
+  bannerBody: { padding: 12 },
   bannerBtn: { marginTop: 10, borderRadius: 999, paddingVertical: 8, alignItems: 'center' },
   customCard: { borderRadius: 16, padding: 18 },
   addressOption: { borderRadius: 14, borderWidth: 1.5, padding: 12 },

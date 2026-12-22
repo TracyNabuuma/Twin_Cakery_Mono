@@ -132,7 +132,7 @@ export default function MenuScreen() {
                 const requiresOptions = product.optionGroups.some((g) => g.mandatory);
                 return (
                   <Pressable key={product.id} onPress={() => router.push(`/product/${product.id}`)} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-                    <ProductImage image={product.image} label={product.name} height={150} rounded={0} />
+                    <ProductImage image={product.image} label={product.name} height={110} rounded={0} />
                     <View style={styles.cardBody}>
                       <Text style={{ color: theme.text, fontWeight: '700', fontSize: 14 }} numberOfLines={2}>{product.name}</Text>
                       <Text style={{ color: theme.textMuted, fontSize: 11, marginTop: 2 }} numberOfLines={2}>{product.description}</Text>

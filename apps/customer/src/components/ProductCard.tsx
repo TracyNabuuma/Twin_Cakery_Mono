@@ -26,7 +26,7 @@ export function ProductCard({ product, width = 185 }: { product: Product; width?
       style={[styles.card, { width, backgroundColor: theme.surface, borderColor: theme.border }]}
     >
       <View style={styles.imageWrap}>
-        <ProductImage image={product.image} label={product.name} height={144} rounded={0} />
+        <ProductImage image={product.image} label={product.name} height={110} rounded={0} />
         {discountBadge ? (
           <View style={[styles.badge, { backgroundColor: theme.primary }]}>
             <Text style={{ color: theme.onPrimary, fontSize: 10, fontWeight: '800' }}>Bestseller</Text>
