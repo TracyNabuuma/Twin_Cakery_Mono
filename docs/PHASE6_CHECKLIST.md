@@ -43,7 +43,8 @@ Date: 18 December 2026
 ## Current block
 
 - (none) Docker and Supabase are running now. Live tests and RLS tests pass.
-- Remaining: device screen check with `BACKEND=supabase`, and uploading images for the 15 remote products that have none.
+- Product images: all 17 remote products now have images in the `twin-cakery-images` bucket (uploaded 22 Dec 2026).
+- Remaining: device screen check with `BACKEND=supabase` (customer app).
 
 ## Commands to resume (copy/paste)
 
