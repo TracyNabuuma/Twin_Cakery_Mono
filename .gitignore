@@ -17,3 +17,5 @@ coverage/
 
 *.apk
 *.aab
+
+.temp/
