@@ -863,7 +863,7 @@ app.post('/payments/poll', async (c) => {
   const { data: intent } = await admin.from('payment_intents').select('*').eq('id', intentId).maybeSingle();
   if (!intent) throw new ApiError(404, 'Payment not found.');
   const age = Date.now() - new Date(intent.created_at).getTime();
-  if (intent.status === 'pending' && intent.method !== 'cash' && age > 600) {
+  if (intent.status === 'pending' && intent.method !== 'cash' && age > 2000) {
     await admin.from('payment_intents').update({ status: 'paid', settled_at: nowIso() }).eq('id', intentId);
     await admin.from('payments').insert({ id: uid('pay'), order_id: intent.order_id, intent_id: intentId, amount: intent.amount, method: intent.method, status: 'paid' });
     if (String(intent.order_id ?? '').startsWith('giftcard:')) {
@@ -1615,7 +1615,7 @@ app.post('/public/pollEnrolmentPayment', async (c) => {
   const { data: intent } = await admin.from('payment_intents').select('*').eq('id', intentId).maybeSingle();
   if (!intent) throw new ApiError(404, 'Payment not found.');
   const age = Date.now() - new Date(intent.created_at).getTime();
-  if (intent.status === 'pending' && age > 600) {
+  if (intent.status === 'pending' && age > 2000) {
     await admin.from('payment_intents').update({ status: 'paid', settled_at: nowIso() }).eq('id', intentId);
     if (intent.enrolment_id) {
       const { data: e } = await admin.from('enrolments').select('*').eq('id', intent.enrolment_id).maybeSingle();

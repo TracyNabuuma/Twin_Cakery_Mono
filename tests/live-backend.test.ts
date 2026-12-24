@@ -71,7 +71,7 @@ describe.skipIf(!LIVE)('live supabase backend happy path', () => {
     expect(early.status).toBe('pending');
 
     // wait for fake provider settle (600ms+)
-    await new Promise((r) => setTimeout(r, 700));
+    await new Promise((r) => setTimeout(r, 2500));
     const paid = await api.payments.poll(intent.id);
     expect(paid.status).toBe('paid');
     const afterPay = await api.orders.get(order.id);
@@ -145,7 +145,7 @@ describe.skipIf(!LIVE)('live supabase backend happy path', () => {
     const sessionId = courses[0]!.sessions[0]!.id;
     const before = courses[0]!.sessions[0]!.seatsTaken;
     const { payment } = await api.public.createEnrolment({ sessionId, name: 'Guest', phone: '0700000000', email: 'g@example.com' });
-    await new Promise((r) => setTimeout(r, 700));
+    await new Promise((r) => setTimeout(r, 2500));
     const settled = await api.public.pollEnrolmentPayment(payment.id);
     expect(settled.status).toBe('paid');
     const after = (await api.public.courses())[0]!.sessions[0]!;
