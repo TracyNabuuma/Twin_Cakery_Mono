@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Linking, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '@twin-cakery/api-client';
 import type { CustomCakeRequest } from '@twin-cakery/domain';
@@ -97,6 +97,30 @@ export default function CustomRequestsScreen() {
               <Text style={{ color: theme.textMuted, fontSize: 12 }}>
                 Reference photos: {request.referencePhotoNames.length > 0 ? request.referencePhotoNames.join(', ') : 'none supplied'}
               </Text>
+              {(request.referencePhotos?.length ?? 0) > 0 || request.referenceAudio || request.referenceVideo ? (
+                <View style={{ gap: 4, marginTop: 2 }}>
+                  <Text style={{ color: theme.textMuted, fontSize: 12, fontWeight: '700' }}>Attachments (tap to open)</Text>
+                  {(request.referencePhotos ?? []).map((url, index) => (
+                    <Text
+                      key={url}
+                      onPress={() => Linking.openURL(url)}
+                      style={{ color: theme.accentText, fontSize: 13, fontWeight: '600' }}
+                    >
+                      Photo {index + 1}
+                    </Text>
+                  ))}
+                  {request.referenceAudio ? (
+                    <Text onPress={() => Linking.openURL(request.referenceAudio as string)} style={{ color: theme.accentText, fontSize: 13, fontWeight: '600' }}>
+                      Audio reference
+                    </Text>
+                  ) : null}
+                  {request.referenceVideo ? (
+                    <Text onPress={() => Linking.openURL(request.referenceVideo as string)} style={{ color: theme.accentText, fontSize: 13, fontWeight: '600' }}>
+                      Video reference
+                    </Text>
+                  ) : null}
+                </View>
+              ) : null}
               {request.quoteAmount ? (
                 <Text style={{ color: theme.text, fontWeight: '700' }}>Quoted {formatUGX(request.quoteAmount)}</Text>
               ) : null}

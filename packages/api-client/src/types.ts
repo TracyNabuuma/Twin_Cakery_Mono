@@ -177,7 +177,7 @@ export type TwinApi = {
     signInAsGuest(): Promise<AuthSession>;
     me(token: string): Promise<CustomerProfile | null>;
     updateProfile(token: string, patch: Partial<Pick<CustomerProfile, 'firstName' | 'lastName' | 'email' | 'dateOfBirth' | 'phone'>>): Promise<CustomerProfile>;
-    staffLogin(phoneOrCode: string): Promise<{ token: string; staff: Staff }>;
+    staffLogin(phoneOrCode: string): Promise<{ token: string; refreshToken?: string; expiresAt?: number; staff: Staff }>;
     staffMe(token: string): Promise<Staff | null>;
   };
   addresses: {
@@ -196,6 +196,7 @@ export type TwinApi = {
     arrive(orderId: string): Promise<Order>;
     customRequests(customerId: string): Promise<CustomCakeRequest[]>;
     submitCustomRequest(customerId: string, input: Omit<CustomCakeRequest, 'id' | 'status' | 'quoteAmount' | 'createdAt'> & { referencePhotoNames: string[] }): Promise<CustomCakeRequest>;
+    uploadCustomReference(kind: 'photo' | 'audio' | 'video', dataUrl: string): Promise<{ path: string; url: string }>;
   };
   payments: {
     start(orderId: string, input: StartPaymentInput, idempotencyKey: string): Promise<PaymentIntent>;

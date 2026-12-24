@@ -442,6 +442,10 @@ export function createCustomerApi(store: StubStore): Pick<
       await store.persist();
       return request;
     },
+    async uploadCustomReference(kind, dataUrl) {
+      const path = `references/${kind}/${store.nextId('ref')}`;
+      return { path, url: dataUrl };
+    },
   };
 
   const settleIntent = async (intent: PaymentIntent): Promise<PaymentIntent> => {

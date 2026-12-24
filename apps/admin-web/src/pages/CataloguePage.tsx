@@ -30,6 +30,14 @@ function ProductEditorModal({
 
   const category = categories.find((c) => c.id === draft.categoryId);
   const update = (patch: Partial<Product>) => setDraft((prev) => ({ ...prev, ...patch }));
+  const extraImages = draft.images ?? [];
+  const extraSlots = Math.max(4, extraImages.length);
+  const setExtraImage = (index: number, url: string | null) => {
+    const next = [...extraImages];
+    while (next.length <= index) next.push('');
+    next[index] = url ?? '';
+    update({ images: next });
+  };
 
   const updateGroup = (groupId: string, patch: Partial<OptionGroup>) =>
     setDraft((prev) => ({
@@ -134,6 +142,7 @@ function ProductEditorModal({
           .split(',')
           .map((tag) => tag.trim().toLowerCase())
           .filter(Boolean),
+        images: extraImages.map((url) => (url ?? '').trim()).filter(Boolean),
         optionGroups: normalizedGroups,
       });
       notify(isNew ? `${draft.name.trim()} added to the catalogue.` : `${draft.name.trim()} saved.`);
@@ -232,13 +241,25 @@ function ProductEditorModal({
           )}
           <ImageUploadField
             label="Product image"
-            hint="Shown on the website menu and in the customer app. Leave empty to show the initials placeholder."
+            hint="Main image. Shown on the menu cards and first in the product details carousel."
             value={draft.image}
             onChange={(image) => update({ image })}
             path={`products/${draft.id}`}
             recommended="800×800 px (square)"
             aspect={1}
           />
+          {Array.from({ length: extraSlots }).map((_, index) => (
+            <ImageUploadField
+              key={index}
+              label={`Image ${index + 2}`}
+              hint={index === 0 ? 'Optional. Add more product photos. Images 2 and up slide automatically on the product details page.' : undefined}
+              value={extraImages[index] || null}
+              onChange={(url) => setExtraImage(index, url)}
+              path={`products/${draft.id}-extra-${index + 1}`}
+              recommended="800×800 px (square)"
+              aspect={1}
+            />
+          ))}
           <Field label="Tags" hint="Comma separated, e.g. bestseller, new">
             <input className="input" value={tagsInput} onChange={(e) => setTagsInput(e.target.value)} placeholder="bestseller" />
           </Field>
@@ -457,6 +478,7 @@ export function CataloguePage() {
       basePrice: 0,
       currency: 'UGX',
       image: null,
+      images: [],
       fulfilment: 'stock',
       leadTimeHours: 0,
       stock: 0,

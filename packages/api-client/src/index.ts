@@ -5,7 +5,8 @@ import { createSupabaseApi } from './supabase';
 export * from './types';
 export { createStubApi, ApiError, STAFF_ACCESS_CODES } from './stub';
 export type { StorageLike, StubTwinApi } from './stub';
-export { createSupabaseApi } from './supabase';
+export { createSupabaseApi, setAuthTokens, getAuthTokens, setAuthRefreshHandler } from './supabase';
+export type { AuthTokens } from './supabase';
 
 export type BackendKind = 'stub' | 'supabase';
 

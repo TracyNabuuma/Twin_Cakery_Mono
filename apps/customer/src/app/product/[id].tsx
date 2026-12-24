@@ -8,9 +8,11 @@ import { formatUGX, optionPrice, type Product } from '@twin-cakery/domain';
 import { useTheme } from '@twin-cakery/theme/native';
 import { Header } from '@/components/Header';
 import { stockLabel } from '@/components/ProductCard';
-import { Btn, Chip, EmptyState, ProductImage, Stepper, Toast } from '@/components/ui';
+import { ProductGallery } from '@/components/ProductGallery';
+import { Btn, Chip, EmptyState, Stepper, Toast } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
 import { useCart } from '@/store/cart';
+import { getCachedProduct, setCachedProduct } from '@/lib/catalogueCache';
 
 export default function ProductScreen() {
   const { theme } = useTheme();
@@ -25,6 +27,22 @@ export default function ProductScreen() {
   const [toast, setToast] = useState(false);
 
   const load = useCallback(async (_opts?: { silent?: boolean }) => {
+    if (!product) {
+      const cached = await getCachedProduct(String(params.id));
+      if (cached) {
+        setProduct((prev) => {
+          if (prev) return prev;
+          const defaults: Record<string, string[]> = {};
+          for (const group of cached.optionGroups) {
+            if (group.mandatory && group.kind === 'single' && group.choices[0]) defaults[group.id] = [group.choices[0].id];
+            else defaults[group.id] = [];
+          }
+          setSelected(defaults);
+          return cached;
+        });
+        setLoaded(true);
+      }
+    }
     const p = await api.catalogue.get(String(params.id));
     setProduct((prev) => {
       // Set default option selections only on first load for this product.
@@ -39,6 +57,7 @@ export default function ProductScreen() {
       return p;
     });
     setLoaded(true);
+    if (p) void setCachedProduct(p);
   }, [params.id]);
 
   useFocusEffect(
@@ -112,7 +131,7 @@ export default function ProductScreen() {
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
       <Header title={product.name} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 140 }} keyboardShouldPersistTaps="handled" refreshControl={refreshControl}>
-        <ProductImage image={product.image} label={product.name} height={220} />
+        <ProductGallery images={[product.image, ...(product.images ?? [])]} label={product.name} height={220} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 }}>
           <Text style={{ color: theme.textMuted, fontSize: 12 }}>
             Menu / {product.subcategory}

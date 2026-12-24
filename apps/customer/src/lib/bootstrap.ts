@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { NativeModules, Platform } from 'react-native';
-import { configureApi, readEnvBackend } from '@twin-cakery/api-client';
+import { configureApi, readEnvBackend, setAuthRefreshHandler, setAuthTokens } from '@twin-cakery/api-client';
+import { useSession } from '@/store/session';
 
 /** On a phone or emulator, 127.0.0.1 points to the device itself, not the PC. */
 function resolveSupabaseUrl(url: string | undefined): string | undefined {
@@ -26,6 +27,22 @@ configureApi({
   storage: AsyncStorage,
   supabaseUrl: resolveSupabaseUrl(process.env.EXPO_PUBLIC_SUPABASE_URL),
   supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
+});
+
+// Send the saved Supabase session with every API call. Refresh saves the new token back.
+function syncTokens(state: ReturnType<typeof useSession.getState>) {
+  if ((state.status === 'authenticated' || state.status === 'guest') && state.session) {
+    setAuthTokens({ token: state.session.token, refreshToken: state.session.refreshToken, expiresAt: state.session.expiresAt });
+  } else {
+    setAuthTokens(null);
+  }
+}
+useSession.subscribe(syncTokens);
+syncTokens(useSession.getState());
+setAuthRefreshHandler((tokens) => {
+  const state = useSession.getState();
+  if (!state.session) return;
+  useSession.setState({ session: { ...state.session, ...tokens } });
 });
 
 export const BRAND = {

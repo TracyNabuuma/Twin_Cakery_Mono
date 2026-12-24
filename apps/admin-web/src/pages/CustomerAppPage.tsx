@@ -83,6 +83,7 @@ function BannerModal({ initial, isNew, onClose, onSaved }: { initial: Banner; is
         title: draft.title.trim(),
         subtitle: draft.subtitle.trim(),
         image: draft.image?.trim() || null,
+        link: draft.link?.trim() || null,
       });
       notify(isNew ? 'Banner added to the customer app.' : 'Banner saved.');
       onSaved();
@@ -126,6 +127,9 @@ function BannerModal({ initial, isNew, onClose, onSaved }: { initial: Banner; is
           recommended="1200×500 px (wide)"
           aspect={12 / 5}
         />
+        <Field label="Explore link (route or URL)" className="span-2" hint="Where the Explore button opens. Use an app route like /menu, /custom or /product/<id>, or an https:// address.">
+          <input className="input" value={draft.link ?? ''} onChange={(e) => setDraft({ ...draft, link: e.target.value })} placeholder="/menu" />
+        </Field>
         <label className="span-2 inline-actions" style={{ gap: 6, cursor: 'pointer' }}>
           <input type="checkbox" checked={draft.active} onChange={(e) => setDraft({ ...draft, active: e.target.checked })} />
           <span>Active — show in the customer app</span>

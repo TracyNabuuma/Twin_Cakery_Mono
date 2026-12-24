@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { createSupabaseApi } from '@twin-cakery/api-client';
+import { createSupabaseApi, setAuthTokens } from '@twin-cakery/api-client';
 
 const SUPABASE_URL = process.env.SUPABASE_URL ?? process.env.EXPO_PUBLIC_SUPABASE_URL ?? 'http://127.0.0.1:54331';
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY ?? process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH';
 
 const LIVE = process.env.LIVE_BACKEND === '1';
+
+async function signInStaff(api: ReturnType<typeof createSupabaseApi>, code: string) {
+  const staff = await api.auth.staffLogin(code);
+  setAuthTokens({ token: staff.token, refreshToken: staff.refreshToken, expiresAt: staff.expiresAt });
+  return staff;
+}
 
 describe.skipIf(!LIVE)('live supabase backend happy path', () => {
   it('signs up, quotes, places, pays deposit, runs through kitchen', async () => {
@@ -72,6 +78,7 @@ describe.skipIf(!LIVE)('live supabase backend happy path', () => {
     expect(afterPay?.paymentStatus).toBe('PARTIALLY_PAID');
     expect(afterPay?.balanceDue).toBe(141000 - 42300);
 
+    await signInStaff(api, 'ADMIN1');
     const confirmed = await api.ops.confirm(order.id, 'staff-admin');
     expect(confirmed.status).toBe('CONFIRMED');
 
@@ -98,6 +105,7 @@ describe.skipIf(!LIVE)('live supabase backend happy path', () => {
 
   it('shelf-only cash order and admin catalogue update', async () => {
     const api = createSupabaseApi({ url: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY });
+    await signInStaff(api, 'ADMIN1');
     const croissant = (await api.catalogue.list()).find((p) => p.id === 'p-croissant')!;
 
     const input = {

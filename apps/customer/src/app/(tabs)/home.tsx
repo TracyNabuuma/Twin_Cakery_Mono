@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { ChevronDown, MapPin, Search } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { supabase } from '@/lib/supabase';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '@twin-cakery/api-client';
 import { fulfilmentLabel, type Banner, type Product } from '@twin-cakery/domain';
@@ -14,6 +14,7 @@ import { ProductImage, SectionTitle } from '@/components/ui';
 import { useAddresses } from '@/store/addresses';
 import { useCart } from '@/store/cart';
 import { useSession } from '@/store/session';
+import { getCachedBanners, getCachedProducts, setCachedBanners, setCachedProducts } from '@/lib/catalogueCache';
 
 export default function HomeScreen() {
   const { theme } = useTheme();
@@ -35,10 +36,17 @@ export default function HomeScreen() {
   const bannerStep = 270 + 12;
 
   const load = useCallback(async () => {
+    if (products.length === 0 && banners.length === 0) {
+      const [cp, cb] = await Promise.all([getCachedProducts(), getCachedBanners()]);
+      if (cp) setProducts(cp);
+      if (cb) setBanners(cb);
+    }
     try {
       const [b, p] = await Promise.all([api.catalogue.banners(), api.catalogue.list()]);
       setBanners(b);
       setProducts(p);
+      void setCachedBanners(b);
+      void setCachedProducts(p);
       const customerId = useSession.getState().session?.user.id;
       if (customerId) {
         const list = await api.addresses.list(customerId);
@@ -173,7 +181,15 @@ export default function HomeScreen() {
               <View style={styles.bannerBody}>
                 <Text style={{ color: theme.text, fontWeight: '800', fontSize: 16 }}>{banner.title}</Text>
                 <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 2 }}>{banner.subtitle}</Text>
-                <Pressable onPress={() => router.push('/menu')} style={[styles.bannerBtn, { backgroundColor: theme.header }]}>
+                <Pressable
+                  onPress={() => {
+                    const link = banner.link?.trim();
+                    if (!link) return router.push('/menu');
+                    if (/^https?:\/\//i.test(link)) void Linking.openURL(link);
+                    else router.push(link as any);
+                  }}
+                  style={[styles.bannerBtn, { backgroundColor: theme.header }]}
+                >
                   <Text style={{ color: theme.accentText, fontWeight: '700', fontSize: 12 }}>Explore</Text>
                 </Pressable>
               </View>

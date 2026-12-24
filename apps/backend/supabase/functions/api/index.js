@@ -128,10 +128,10 @@ function mapStaff(row) { return { id: row.id, name: row.name, phone: row.phone, 
 function mapCategory(row) { return { id: row.id, name: row.name, description: row.description ?? '', image: row.image, displayOrder: row.display_order, subcategories: row.subcategories ?? [] }; }
 function mapProduct(row) {
   const groups = (row.option_groups ?? []).map((g) => ({ id: g.id, name: g.name, mandatory: g.mandatory, kind: g.kind, choices: (g.option_choices ?? []).map((ch) => ({ id: ch.id, label: ch.label, priceDelta: money(ch.price_delta), price: ch.price != null ? money(ch.price) : undefined })) }));
-  return { id: row.id, sku: row.sku, name: row.name, description: row.description ?? '', categoryId: row.category_id, subcategory: row.subcategory ?? '', basePrice: money(row.base_price), currency: row.currency ?? 'UGX', image: row.image, fulfilment: row.fulfilment, leadTimeHours: row.lead_time_hours, stock: row.stock, optionGroups: groups, tags: row.tags ?? [], active: row.active, catalogueVisible: row.catalogue_visible };
+  return { id: row.id, sku: row.sku, name: row.name, description: row.description ?? '', categoryId: row.category_id, subcategory: row.subcategory ?? '', basePrice: money(row.base_price), currency: row.currency ?? 'UGX', image: row.image, images: Array.isArray(row.images) ? row.images : [], fulfilment: row.fulfilment, leadTimeHours: row.lead_time_hours, stock: row.stock, optionGroups: groups, tags: row.tags ?? [], active: row.active, catalogueVisible: row.catalogue_visible };
 }
 function mapZone(row) { return { id: row.id, name: row.name, fee: money(row.fee), active: row.active }; }
-function mapBanner(row) { return { id: row.id, title: row.title, subtitle: row.subtitle, image: row.image, active: row.active }; }
+function mapBanner(row) { return { id: row.id, title: row.title, subtitle: row.subtitle, image: row.image, link: row.link ?? null, active: row.active }; }
 function mapAddress(row) { return { id: row.id, label: row.label, labelText: row.label_text, line: row.line, plot: row.plot, building: row.building, landmark: row.landmark, directions: row.directions, lat: row.lat, lng: row.lng, zoneId: row.zone_id, dropOffPreference: row.drop_off_preference, note: row.note }; }
 function mapOrderItem(row) { return { id: row.id, productId: row.product_id, productName: row.product_name, image: row.image, optionIds: row.option_ids ?? [], optionLabels: row.option_labels ?? [], quantity: row.quantity, unitPrice: money(row.unit_price), lineTotal: money(row.line_total), note: row.note, fulfilment: row.fulfilment }; }
 function mapOrderRow(row, items, history) {
@@ -148,7 +148,7 @@ function mapIntent(row) { return { id: row.id, orderId: row.order_id, method: ro
 function mapJob(row) { return { id: row.id, orderId: row.order_id, orderNumber: row.order_number, itemName: row.item_name, quantity: row.quantity, status: row.status, dueAt: row.due_at, startedAt: row.started_at, readyAt: row.ready_at, materials: row.materials ?? [], wastage: row.wastage ?? [] }; }
 function mapInventory(row) { return { id: row.id, name: row.name, sku: row.sku, category: row.category, unit: row.unit, quantityOnHand: money(row.quantity_on_hand), reorderLevel: money(row.reorder_level), unitCost: money(row.unit_cost) }; }
 function mapDelivery(row, riderName = null) { return { id: row.id, orderId: row.order_id, orderNumber: row.order_number, riderId: row.rider_id, riderName: riderName ?? null, status: row.status, fee: money(row.fee), addressLine: row.address_line, zoneId: row.zone_id, createdAt: row.created_at, deliveredAt: row.delivered_at }; }
-function mapCustomRequest(row) { return { id: row.id, occasion: row.occasion, servings: row.servings, tiers: row.tiers, flavour: row.flavour, filling: row.filling, message: row.message, referencePhotoNames: row.reference_photo_names ?? [], neededFor: row.needed_for, budget: money(row.budget), notes: row.notes, status: row.status, quoteAmount: row.quote_amount != null ? money(row.quote_amount) : null, createdAt: row.created_at, customerName: row.customer_name, customerPhone: row.customer_phone, customerEmail: row.customer_email, source: row.source, customerId: row.customer_id }; }
+function mapCustomRequest(row) { return { id: row.id, occasion: row.occasion, servings: row.servings, tiers: row.tiers, flavour: row.flavour, filling: row.filling, message: row.message, referencePhotoNames: row.reference_photo_names ?? [], referencePhotos: row.reference_photos ?? [], referenceAudio: row.reference_audio ?? null, referenceVideo: row.reference_video ?? null, neededFor: row.needed_for, budget: money(row.budget), notes: row.notes, status: row.status, quoteAmount: row.quote_amount != null ? money(row.quote_amount) : null, createdAt: row.created_at, customerName: row.customer_name, customerPhone: row.customer_phone, customerEmail: row.customer_email, source: row.source, customerId: row.customer_id }; }
 function mapThread(row) { return { id: row.id, customerId: row.customer_id, customerName: row.customer_name, orderId: row.order_id, assignedTo: row.assigned_to, unreadForCustomer: row.unread_for_customer, unreadForStaff: row.unread_for_staff, updatedAt: row.updated_at }; }
 function mapGiftCard(row) { return { id: row.id, code: row.code, initialBalance: money(row.initial_balance), balance: money(row.balance), active: row.active, createdAt: row.created_at, expiresAt: row.expires_at }; }
 function mapSession(row, courseTitle) { return { id: row.id, courseId: row.course_id, courseTitle: courseTitle ?? '', startsAt: row.starts_at, fee: money(row.fee), seatsTotal: row.seats_total, seatsHeld: row.seats_held, seatsTaken: row.seats_taken }; }
@@ -164,54 +164,255 @@ async function addHistory(orderId, previousStatus, newStatus, changedBy, reason 
   await admin.from('order_status_history').insert({ id: uid('osh'), order_id: orderId, previous_status: previousStatus, new_status: newStatus, changed_by: changedBy, reason });
 }
 
-const OTP = '1234';
-const TOKEN_PREFIX = 'stub-token-';
-const STAFF_TOKEN_PREFIX = 'staff-token-';
+// ---------- Auth (Supabase Auth / GoTrue) ----------
+// Customer and staff sessions are real Supabase Auth sessions (JWT access token +
+// refresh token). The edge function checks the Bearer token on every protected route.
+// The fixed test OTP is kept only while DEV_AUTH is on (no SMS provider yet).
 
-async function customerFromToken(token) {
-  if (token === 'guest-token') {
-    const { data } = await admin.from('customers').select('*').eq('id', 'cust-guest').maybeSingle();
-    return data;
-  }
-  if (!String(token ?? '').startsWith(TOKEN_PREFIX)) return null;
-  const id = token.slice(TOKEN_PREFIX.length);
-  const { data } = await admin.from('customers').select('*').eq('id', id).maybeSingle();
-  return data;
+const AUTH_BASE = `${SUPABASE_URL.replace(/\/$/, '')}/auth/v1`;
+// GoTrue admin calls need a legacy JWT key. New sb_secret keys are rejected as Bearer tokens.
+const AUTH_ADMIN_KEY = Deno.env.get('AUTH_ADMIN_KEY') || SERVICE_KEY;
+const ANON_KEY = Deno.env.get('AUTH_ANON_KEY') || Deno.env.get('SUPABASE_ANON_KEY') || SERVICE_KEY;
+const DEV_AUTH = (Deno.env.get('DEV_AUTH') ?? '1') !== '0';
+const OTP = '1234';
+const encoder = new TextEncoder();
+
+const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64url = (input) => Uint8Array.from(atob(input.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (input.length % 4)) % 4)), (ch) => ch.charCodeAt(0));
+
+async function hmacHex(message) {
+  const key = await crypto.subtle.importKey('raw', encoder.encode(`tc-auth:${SERVICE_KEY}`), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, encoder.encode(message));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
+async function sha256Hex(message) {
+  const digest = await crypto.subtle.digest('SHA-256', encoder.encode(message));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+// The GoTrue password is derived from the server key, so logins never rotate it and
+// never revoke other active sessions of the same user.
+async function derivedPassword(email) {
+  return `Tc-${await hmacHex(`password:${String(email).toLowerCase()}`)}`;
+}
+async function signChallenge(kind, data) {
+  const payload = JSON.stringify({ k: kind, d: data, e: Date.now() + 5 * 60 * 1000 });
+  return `${b64url(encoder.encode(payload))}.${(await hmacHex(payload)).slice(0, 32)}`;
+}
+async function readChallenge(kind, token) {
+  const [encoded, sig] = String(token ?? '').split('.');
+  if (!encoded || !sig) return null;
+  try {
+    const payload = new TextDecoder().decode(unb64url(encoded));
+    const parsed = JSON.parse(payload);
+    if (parsed.k !== kind || typeof parsed.e !== 'number' || parsed.e < Date.now()) return null;
+    if ((await hmacHex(payload)).slice(0, 32) !== sig) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+async function authFetch(path, { method = 'GET', body, token, key = AUTH_ADMIN_KEY } = {}) {
+  const headers = { apikey: ANON_KEY, 'content-type': 'application/json', authorization: `Bearer ${token ?? key}` };
+  const res = await fetch(`${AUTH_BASE}${path}`, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(15000),
+  });
+  const text = await res.text().catch(() => '');
+  let data = null;
+  if (text) { try { data = JSON.parse(text); } catch { data = null; } }
+  return { ok: res.ok, status: res.status, data, text };
+}
+
+async function findAuthUserByEmail(email) {
+  const wanted = email.toLowerCase();
+  for (let page = 1; page <= 10; page++) {
+    const res = await authFetch(`/admin/users?page=${page}&per_page=200`);
+    if (!res.ok) {
+      console.error('auth list users failed', res.status, res.text);
+      throw new ApiError(502, 'Could not reach the login service.');
+    }
+    const users = res.data?.users ?? (Array.isArray(res.data) ? res.data : []);
+    const found = users.find((u) => String(u.email ?? '').toLowerCase() === wanted);
+    if (found) return found;
+    if (users.length < 200) break;
+  }
+  return null;
+}
+
+async function ensureAuthUser(email, metadata) {
+  let user = await findAuthUserByEmail(email);
+  if (!user) {
+    const created = await authFetch('/admin/users', {
+      method: 'POST',
+      body: { email, password: await derivedPassword(email), email_confirm: true, app_metadata: metadata },
+    });
+    if (created.ok && created.data?.id) return created.data;
+    user = await findAuthUserByEmail(email);
+    if (!user) throw new ApiError(502, 'Could not create your login. Try again.');
+    return user;
+  }
+  if (metadata) {
+    const updated = await authFetch(`/admin/users/${user.id}`, { method: 'PUT', body: { app_metadata: { ...(user.app_metadata ?? {}), ...metadata } } });
+    if (updated.ok && updated.data) return updated.data;
+  }
+  return user;
+}
+
+async function passwordGrant(email, password) {
+  const res = await fetch(`${AUTH_BASE}/token?grant_type=password`, {
+    method: 'POST',
+    headers: { apikey: ANON_KEY, authorization: `Bearer ${ANON_KEY}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+    signal: AbortSignal.timeout(15000),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data?.access_token) throw new ApiError(502, 'Could not start your session. Please try again.');
+  return { token: data.access_token, refreshToken: data.refresh_token, expiresAt: data.expires_at };
+}
+
+async function issueSession(email, metadata) {
+  const user = await ensureAuthUser(email, metadata);
+  const password = await derivedPassword(email);
+  try {
+    return await passwordGrant(email, password);
+  } catch {
+    // First login for an older user, or the server key changed: set the derived password once.
+    const updated = await authFetch(`/admin/users/${user.id}`, { method: 'PUT', body: { password, email_confirm: true } });
+    if (!updated.ok) throw new ApiError(502, 'Could not start your session. Please try again.');
+    return passwordGrant(email, password);
+  }
+}
+
+const customerAuthEmail = (id) => `cust-${String(id).toLowerCase()}@customer.twin-cakery.local`;
+const staffAuthEmail = (id) => `staff-${String(id).toLowerCase()}@staff.twin-cakery.local`;
+
+async function customerSession(customer) {
+  const email = customerAuthEmail(customer.id);
+  const user = await ensureAuthUser(email, { customer_id: customer.id });
+  if (!customer.auth_user_id) {
+    const { error } = await admin.from('customers').update({ auth_user_id: user.id, updated_at: nowIso() }).eq('id', customer.id);
+    if (error) throw new ApiError(500, error.message);
+  }
+  const session = await issueSession(email, { customer_id: customer.id });
+  return { ...session, user: mapCustomer(customer) };
+}
+
+async function staffSession(member) {
+  const session = await issueSession(staffAuthEmail(member.id), { staff_id: member.id });
+  return { ...session, staff: mapStaff(member) };
+}
+
+async function authUserFromRequest(c) {
+  const header = c.req.header('authorization') ?? '';
+  if (!header.startsWith('Bearer ')) return null;
+  const jwt = header.slice(7).trim();
+  if (!jwt) return null;
+  const res = await authFetch('/user', { method: 'GET', token: jwt, key: jwt });
+  if (!res.ok || !res.data?.id) return null;
+  return res.data;
+}
+
+async function customerFromRequest(c) {
+  const user = await authUserFromRequest(c);
+  if (!user) return null;
+  const { data } = await admin.from('customers').select('*').eq('auth_user_id', user.id).maybeSingle();
+  return data ?? null;
+}
+
+async function requireCustomer(c) {
+  const customer = await customerFromRequest(c);
+  if (!customer) throw new ApiError(401, 'Please sign in again.');
+  return customer;
+}
+
+async function staffFromAuthUser(user) {
+  if (!user) return null;
+  let id = user.app_metadata?.staff_id ?? null;
+  if (!id) {
+    const match = /^staff-([a-z0-9-]+)@staff\.twin-cakery\.local$/i.exec(String(user.email ?? ''));
+    if (match) id = match[1];
+  }
+  if (!id) return null;
+  const { data } = await admin.from('staff').select('*').eq('id', id).maybeSingle();
+  return data ?? null;
+}
+
+async function staffFromRequest(c) {
+  return staffFromAuthUser(await authUserFromRequest(c));
+}
+
+async function requireStaff(c, roles = null) {
+  const user = await authUserFromRequest(c);
+  if (!user) throw new ApiError(401, 'Please sign in again.');
+  const member = await staffFromAuthUser(user);
+  if (!member || !member.active) throw new ApiError(401, 'Please sign in again.');
+  if (roles && !roles.includes(member.role)) throw new ApiError(403, 'You do not have permission for this action.');
+  return member;
+}
+
+async function staffCodeMatches(member, raw) {
+  const stored = String(member.access_code ?? '').trim();
+  const input = raw.trim();
+  if (!stored) return { match: false, upgrade: null };
+  if (stored.startsWith('sha256:')) {
+    return { match: stored.slice(7) === await sha256Hex(input.toUpperCase()), upgrade: null };
+  }
+  if (stored.toUpperCase() === input.toUpperCase()) {
+    return { match: true, upgrade: `sha256:${await sha256Hex(input.toUpperCase())}` };
+  }
+  return { match: false, upgrade: null };
+}
+
+// Route guards: /admin/* needs an active admin staff session; /ops/* needs any active staff session.
+app.use('*', async (c, next) => {
+  if (c.req.method === 'OPTIONS') return next();
+  const raw = new URL(c.req.raw.url).pathname;
+  const idx = raw.indexOf('/api/');
+  const path = idx >= 0 ? raw.slice(idx + 4) : raw;
+  if (path === '/admin/uploadImage') await requireStaff(c);
+  else if (path.startsWith('/admin/')) await requireStaff(c, ['admin']);
+  else if (path.startsWith('/ops/')) await requireStaff(c);
+  else if (path === '/orders/uploadReference') await requireCustomer(c);
+  await next();
+});
 
 app.post('/auth/requestOtp', async (c) => {
   const body = await readBody(c);
   const phone = normalizePhone(body.phone);
   if (!phone) throw new ApiError(400, 'Enter a valid Ugandan phone number, e.g. 0758 461 389.');
+  if (!DEV_AUTH) throw new ApiError(503, 'SMS login is not switched on yet.');
   const channel = body.channel === 'sms' ? 'sms' : 'whatsapp';
-  return ok(c, { challengeId: `ch-${phone}`, phone, channel, resendAfter: 60, devCode: OTP });
+  const challengeId = await signChallenge('otp', phone);
+  return ok(c, { challengeId, phone, channel, resendAfter: 60, devCode: OTP });
 });
 
 app.post('/auth/verifyOtp', async (c) => {
   const body = await readBody(c);
-  const challengeId = String(body.challengeId ?? '');
-  const code = String(body.code ?? '');
-  if (!challengeId.startsWith('ch-')) throw new ApiError(400, 'That code has expired. Request a new one.');
-  const phone = normalizePhone(challengeId.slice(3));
-  if (!phone) throw new ApiError(400, 'That code has expired. Request a new one.');
-  if (code !== OTP) throw new ApiError(400, 'Incorrect code. Check the digits and try again.');
+  const challenge = await readChallenge('otp', body.challengeId);
+  if (!challenge) throw new ApiError(400, 'That code has expired. Request a new one.');
+  if (!DEV_AUTH) throw new ApiError(503, 'SMS login is not switched on yet.');
+  if (String(body.code ?? '') !== OTP) throw new ApiError(400, 'Incorrect code. Check the digits and try again.');
+  const phone = challenge.d;
   const { data: existing } = await admin.from('customers').select('*').eq('phone', phone).maybeSingle();
-  if (existing) return ok(c, { session: { token: `${TOKEN_PREFIX}${existing.id}`, user: mapCustomer(existing) }, isNewUser: false, needsPhone: false });
-  return ok(c, { session: null, isNewUser: true, needsPhone: false, signupToken: `signup-${phone}` });
+  if (existing) {
+    const session = await customerSession(existing);
+    return ok(c, { session, isNewUser: false, needsPhone: false });
+  }
+  const signupToken = await signChallenge('signup', phone);
+  return ok(c, { session: null, isNewUser: true, needsPhone: false, signupToken });
 });
 
 app.post('/auth/createProfile', async (c) => {
   const body = await readBody(c);
-  const signupToken = String(body.signupToken ?? '');
-  if (!signupToken.startsWith('signup-')) throw new ApiError(400, 'Your sign-up session expired. Please verify your phone again.');
-  const phone = normalizePhone(signupToken.slice(7));
-  if (!phone) throw new ApiError(400, 'Your sign-up session expired. Please verify your phone again.');
+  const challenge = await readChallenge('signup', body.signupToken);
+  if (!challenge) throw new ApiError(400, 'Your sign-up session expired. Please verify your phone again.');
+  const phone = challenge.d;
   const profile = body.profile ?? {};
-  const { data: taken } = await admin.from('customers').select('id').eq('phone', phone).maybeSingle();
-  if (taken) {
-    const { data: row } = await admin.from('customers').select('*').eq('id', taken.id).single();
-    return ok(c, { token: `${TOKEN_PREFIX}${row.id}`, user: mapCustomer(row) });
-  }
+  const { data: taken } = await admin.from('customers').select('*').eq('phone', phone).maybeSingle();
+  if (taken) return ok(c, await customerSession(taken));
   const firstName = String(profile.firstName ?? '').trim();
   const id = uid('cust');
   const { data, error } = await admin.from('customers').insert({
@@ -220,7 +421,7 @@ app.post('/auth/createProfile', async (c) => {
     referral_code: `${firstName.toUpperCase().slice(0, 5)}${Math.floor(100 + Math.random() * 900)}`,
   }).select('*').single();
   if (error) throw new ApiError(500, error.message);
-  return ok(c, { token: `${TOKEN_PREFIX}${data.id}`, user: mapCustomer(data) });
+  return ok(c, await customerSession(data));
 });
 
 app.post('/auth/social', async (c) => {
@@ -238,28 +439,31 @@ app.post('/auth/social', async (c) => {
     customer = data;
   }
   const hasPhone = Boolean(customer.phone) && !String(customer.phone).startsWith('social-');
-  return ok(c, { session: { token: `${TOKEN_PREFIX}${customer.id}`, user: mapCustomer(customer) }, needsPhone: !hasPhone, isNewUser: !hasPhone });
+  const session = await customerSession(customer);
+  return ok(c, { session, needsPhone: !hasPhone, isNewUser: !hasPhone });
 });
 
 app.post('/auth/completePhone', async (c) => {
   const body = await readBody(c);
-  const customer = await customerFromToken(body.sessionToken);
-  if (!customer) throw new ApiError(401, 'Please sign in again.');
+  const customer = await requireCustomer(c);
   const phone = normalizePhone(body.phone);
   if (!phone) throw new ApiError(400, 'Enter a valid Ugandan phone number.');
   const { data: taken } = await admin.from('customers').select('id').eq('phone', phone).maybeSingle();
   if (taken && taken.id !== customer.id) throw new ApiError(400, 'That phone number is already linked to another account.');
+  if (!DEV_AUTH) throw new ApiError(503, 'SMS login is not switched on yet.');
   const channel = body.channel === 'sms' ? 'sms' : 'whatsapp';
-  return ok(c, { challengeId: `chp|${customer.id}|${phone}`, phone, channel, resendAfter: 60, devCode: OTP });
+  const challengeId = await signChallenge('phone', `${customer.id}|${phone}`);
+  return ok(c, { challengeId, phone, channel, resendAfter: 60, devCode: OTP });
 });
 
 app.post('/auth/verifyPhone', async (c) => {
   const body = await readBody(c);
-  const challengeId = String(body.challengeId ?? '');
-  const parts = challengeId.split('|');
-  if (parts.length !== 3 || parts[0] !== 'chp') throw new ApiError(400, 'That code has expired. Request a new one.');
+  const challenge = await readChallenge('phone', body.challengeId);
+  if (!challenge) throw new ApiError(400, 'That code has expired. Request a new one.');
+  if (!DEV_AUTH) throw new ApiError(503, 'SMS login is not switched on yet.');
   if (String(body.code ?? '') !== OTP) throw new ApiError(400, 'Incorrect code. Check the digits and try again.');
-  const [, customerId, phone] = parts;
+  const [customerId, phone] = String(challenge.d ?? '').split('|');
+  if (!customerId || !normalizePhone(phone)) throw new ApiError(400, 'That code has expired. Request a new one.');
   const profile = body.profile ?? {};
   const patch = { phone, updated_at: nowIso() };
   if (profile.firstName) patch.first_name = String(profile.firstName).trim();
@@ -268,7 +472,7 @@ app.post('/auth/verifyPhone', async (c) => {
   if (profile.dateOfBirth) patch.date_of_birth = profile.dateOfBirth;
   const { data, error } = await admin.from('customers').update(patch).eq('id', customerId).select('*').single();
   if (error) throw new ApiError(500, error.message);
-  return ok(c, { token: `${TOKEN_PREFIX}${data.id}`, user: mapCustomer(data) });
+  return ok(c, await customerSession(data));
 });
 
 app.post('/auth/signInAsGuest', async (c) => {
@@ -278,19 +482,17 @@ app.post('/auth/signInAsGuest', async (c) => {
     if (error) throw new ApiError(500, error.message);
     guest = data;
   }
-  return ok(c, { token: 'guest-token', user: mapCustomer(guest) });
+  return ok(c, await customerSession(guest));
 });
 
 app.post('/auth/me', async (c) => {
-  const body = await readBody(c);
-  const customer = await customerFromToken(body.token);
+  const customer = await customerFromRequest(c);
   return ok(c, customer ? mapCustomer(customer) : null);
 });
 
 app.post('/auth/updateProfile', async (c) => {
   const body = await readBody(c);
-  const customer = await customerFromToken(body.token);
-  if (!customer) throw new ApiError(401, 'Please sign in again.');
+  const customer = await requireCustomer(c);
   const patchIn = body.patch ?? {};
   const patch = { updated_at: nowIso() };
   if (patchIn.phone !== undefined) {
@@ -313,17 +515,24 @@ app.post('/auth/staffLogin', async (c) => {
   const body = await readBody(c);
   const raw = String(body.phoneOrCode ?? body.code ?? '').trim();
   const { data: list } = await admin.from('staff').select('*').eq('active', true);
-  const member = (list ?? []).find((s) => (s.access_code ?? '').toUpperCase() === raw.toUpperCase() || s.phone === raw);
+  let member = null;
+  let upgrade = null;
+  for (const row of list ?? []) {
+    const result = await staffCodeMatches(row, raw);
+    if (result.match) { member = row; upgrade = result.upgrade; break; }
+  }
+  if (!member) member = (list ?? []).find((s) => s.phone && s.phone === raw) ?? null;
   if (!member) throw new ApiError(401, 'That staff code is not recognised.');
-  return ok(c, { token: `${STAFF_TOKEN_PREFIX}${member.id}`, staff: mapStaff(member) });
+  if (upgrade) {
+    const { error } = await admin.from('staff').update({ access_code: upgrade }).eq('id', member.id);
+    if (!error) member = { ...member, access_code: upgrade };
+  }
+  return ok(c, await staffSession(member));
 });
 
 app.post('/auth/staffMe', async (c) => {
-  const body = await readBody(c);
-  const token = String(body.token ?? '');
-  if (!token.startsWith(STAFF_TOKEN_PREFIX)) return ok(c, null);
-  const { data } = await admin.from('staff').select('*').eq('id', token.slice(STAFF_TOKEN_PREFIX.length)).maybeSingle();
-  return ok(c, data ? mapStaff(data) : null);
+  const member = await staffFromRequest(c);
+  return ok(c, member && member.active ? mapStaff(member) : null);
 });
 
 app.on(['GET', 'POST'], '/catalogue/list', async (c) => {
@@ -603,7 +812,10 @@ app.post('/orders/submitCustomRequest', async (c) => {
   const body = await readBody(c);
   const input = body.input ?? {};
   const id = uid('ccr');
-  const { data, error } = await admin.from('custom_cake_requests').insert({ id, customer_id: body.customerId ?? null, occasion: input.occasion ?? '', servings: input.servings ?? 0, tiers: input.tiers ?? 1, flavour: input.flavour ?? '', filling: input.filling ?? '', message: input.message ?? '', reference_photo_names: input.referencePhotoNames ?? [], needed_for: input.neededFor ?? '', budget: input.budget ?? 0, notes: input.notes ?? '', status: 'submitted', source: input.source ?? 'app', customer_name: input.customerName ?? null, customer_phone: input.customerPhone ?? null, customer_email: input.customerEmail ?? null }).select('*').single();
+  const photos = Array.isArray(input.referencePhotos) ? input.referencePhotos.filter((u) => typeof u === 'string' && u).slice(0, 2) : [];
+  const audio = typeof input.referenceAudio === 'string' && input.referenceAudio ? input.referenceAudio : null;
+  const video = typeof input.referenceVideo === 'string' && input.referenceVideo ? input.referenceVideo : null;
+  const { data, error } = await admin.from('custom_cake_requests').insert({ id, customer_id: body.customerId ?? null, occasion: input.occasion ?? '', servings: input.servings ?? 0, tiers: input.tiers ?? 1, flavour: input.flavour ?? '', filling: input.filling ?? '', message: input.message ?? '', reference_photo_names: input.referencePhotoNames ?? [], reference_photos: photos, reference_audio: audio, reference_video: video, needed_for: input.neededFor ?? '', budget: input.budget ?? 0, notes: input.notes ?? '', status: 'submitted', source: input.source ?? 'app', customer_name: input.customerName ?? null, customer_phone: input.customerPhone ?? null, customer_email: input.customerEmail ?? null }).select('*').single();
   if (error) throw new ApiError(500, error.message);
   if (body.customerId) await notify({ customerId: body.customerId, audience: 'customer', title: 'Request received', body: 'Our team will send you a quote for your custom cake.' });
   await notify({ customerId: null, audience: 'staff', title: 'New custom cake request', body: `${input.occasion ?? 'Custom cake'} · ${input.servings ?? 0} servings`, link: '/custom-requests' });
@@ -1225,6 +1437,7 @@ app.post('/admin/saveProduct', async (c) => {
   const body = await readBody(c);
   const p = body.product ?? body;
   const row = { id: p.id, sku: p.sku, name: p.name, description: p.description ?? '', category_id: p.categoryId ?? null, subcategory: p.subcategory ?? '', base_price: p.basePrice ?? 0, currency: p.currency ?? 'UGX', image: p.image ?? null, fulfilment: p.fulfilment ?? 'made_to_order', lead_time_hours: p.leadTimeHours ?? 0, stock: p.stock ?? null, tags: p.tags ?? [], active: p.active ?? true, catalogue_visible: p.catalogueVisible ?? true, updated_at: nowIso() };
+  if (Array.isArray(p.images)) row.images = p.images.filter((url) => typeof url === 'string' && url.trim()).map((url) => url.trim()).slice(0, 12);
   const { error } = await admin.from('products').upsert(row);
   if (error) throw new ApiError(500, error.message);
   await admin.from('option_groups').delete().eq('product_id', p.id);
@@ -1258,7 +1471,7 @@ app.post('/admin/banners', async (c) => {
 app.post('/admin/saveBanner', async (c) => {
   const body = await readBody(c);
   const b = body.banner ?? body;
-  const { error } = await admin.from('banners').upsert({ id: b.id, title: b.title ?? '', subtitle: b.subtitle ?? '', image: b.image ?? null, active: b.active ?? true });
+  const { error } = await admin.from('banners').upsert({ id: b.id, title: b.title ?? '', subtitle: b.subtitle ?? '', image: b.image ?? null, link: b.link ?? null, active: b.active ?? true });
   if (error) throw new ApiError(500, error.message);
   const { data } = await admin.from('banners').select('*').eq('id', b.id).single();
   return ok(c, mapBanner(data));
@@ -1425,6 +1638,49 @@ app.post('/public/pollEnrolmentPayment', async (c) => {
 const UPLOAD_BUCKET = 'twin-cakery-images';
 const UPLOAD_TYPES = { 'image/gif': 'gif', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 const UPLOAD_PATH = /^(brand|banners|promos|products|categories|website|courses)\/[A-Za-z0-9][A-Za-z0-9._-]*(\/[A-Za-z0-9][A-Za-z0-9._-]*)*$/;
+const REFERENCE_UPLOAD_TYPES = {
+  'image/jpeg': ['photo', 'jpg'], 'image/png': ['photo', 'png'], 'image/webp': ['photo', 'webp'],
+  'audio/mp4': ['audio', 'm4a'], 'audio/m4a': ['audio', 'm4a'], 'audio/x-m4a': ['audio', 'm4a'], 'audio/mpeg': ['audio', 'mp3'], 'audio/aac': ['audio', 'aac'], 'audio/wav': ['audio', 'wav'], 'audio/x-wav': ['audio', 'wav'], 'audio/webm': ['audio', 'webm'], 'audio/ogg': ['audio', 'ogg'],
+  'video/mp4': ['video', 'mp4'], 'video/quicktime': ['video', 'mov'], 'video/webm': ['video', 'webm'], 'video/3gpp': ['video', '3gp'],
+};
+const REFERENCE_MAX_BYTES = { photo: 5 * 1024 * 1024, audio: 10 * 1024 * 1024, video: 20 * 1024 * 1024 };
+app.post('/orders/uploadReference', async (c) => {
+  const body = await readBody(c);
+  const kind = String(body.kind ?? '');
+  if (!['photo', 'audio', 'video'].includes(kind)) throw new ApiError(400, 'Choose a photo, audio or video file.');
+  const match = /^data:([a-z0-9.+/-]+);base64,([\s\S]+)$/i.exec(String(body.dataUrl ?? ''));
+  if (!match) throw new ApiError(400, 'Send the file as a base64 data URL.');
+  const contentType = match[1].toLowerCase();
+  const typeInfo = REFERENCE_UPLOAD_TYPES[contentType];
+  if (!typeInfo || typeInfo[0] !== kind) {
+    throw new ApiError(400, kind === 'photo' ? 'Use a JPEG, PNG or WebP photo.' : kind === 'audio' ? 'Use an M4A, MP3, AAC, WAV, OGG or WebM audio file.' : 'Use an MP4, MOV, WebM or 3GP video.');
+  }
+  const bytes = Uint8Array.from(atob(match[2]), (ch) => ch.charCodeAt(0));
+  if (bytes.length === 0) throw new ApiError(400, 'The file is empty.');
+  if (bytes.length > REFERENCE_MAX_BYTES[kind]) {
+    throw new ApiError(413, kind === 'photo' ? 'Keep each photo under 5 MB.' : kind === 'audio' ? 'Keep the audio under 10 MB.' : 'Keep the video under 20 MB.');
+  }
+  const path = `references/${kind}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${typeInfo[1]}`;
+  const url = `${SUPABASE_URL.replace(/\/$/, '')}/storage/v1/object/${UPLOAD_BUCKET}/${path}`;
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: {
+      authorization: `Bearer ${SERVICE_KEY}`,
+      apikey: SERVICE_KEY,
+      'content-type': contentType,
+      'cache-control': 'max-age=60',
+      'x-upsert': 'true',
+    },
+    body: bytes,
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new ApiError(500, text || `Upload failed (${res.status})`);
+  }
+  return ok(c, { path, url: `${SUPABASE_URL.replace(/\/$/, '')}/storage/v1/object/public/${UPLOAD_BUCKET}/${path}` });
+});
+
 app.post('/admin/uploadImage', async (c) => {
   const body = await readBody(c);
   const path = String(body.path ?? '').trim();

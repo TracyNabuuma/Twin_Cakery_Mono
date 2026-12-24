@@ -1,8 +1,25 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Staff } from '@twin-cakery/domain';
-import { api } from '@twin-cakery/api-client';
+import { api, setAuthRefreshHandler, setAuthTokens } from '@twin-cakery/api-client';
 
 const TOKEN_KEY = 'tc.admin.token';
+const REFRESH_KEY = 'tc.admin.refresh';
+
+function readStorage(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function writeStorage(key: string, value: string | null): void {
+  try {
+    if (value === null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, value);
+  } catch {
+    // ignore
+  }
+}
 
 type AuthContextValue = {
   staff: Staff | null;
@@ -24,17 +41,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let alive = true;
-    const token = (() => {
-      try {
-        return window.localStorage.getItem(TOKEN_KEY);
-      } catch {
-        return null;
-      }
-    })();
+    // A refreshed token is saved so the next visit stays signed in.
+    setAuthRefreshHandler((tokens) => {
+      writeStorage(TOKEN_KEY, tokens.token);
+      writeStorage(REFRESH_KEY, tokens.refreshToken ?? null);
+    });
+    const token = readStorage(TOKEN_KEY);
     if (!token) {
+      setAuthTokens(null);
       setLoading(false);
       return;
     }
+    setAuthTokens({ token, refreshToken: readStorage(REFRESH_KEY) ?? undefined });
     api.auth
       .staffMe(token)
       .then((member) => {
@@ -42,11 +60,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (member && member.role === 'admin' && member.active) {
           setStaff(member);
         } else {
-          try {
-            window.localStorage.removeItem(TOKEN_KEY);
-          } catch {
-            // ignore
-          }
+          setAuthTokens(null);
+          writeStorage(TOKEN_KEY, null);
+          writeStorage(REFRESH_KEY, null);
         }
       })
       .catch(() => {
@@ -57,6 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
     return () => {
       alive = false;
+      setAuthRefreshHandler(null);
     };
   }, []);
 
@@ -68,20 +85,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       );
     }
     if (!result.staff.active) throw new Error('This staff account is inactive.');
-    try {
-      window.localStorage.setItem(TOKEN_KEY, result.token);
-    } catch {
-      // ignore
-    }
+    setAuthTokens({ token: result.token, refreshToken: result.refreshToken, expiresAt: result.expiresAt });
+    writeStorage(TOKEN_KEY, result.token);
+    writeStorage(REFRESH_KEY, result.refreshToken ?? null);
     setStaff(result.staff);
   }, []);
 
   const signOut = useCallback(() => {
-    try {
-      window.localStorage.removeItem(TOKEN_KEY);
-    } catch {
-      // ignore
-    }
+    setAuthTokens(null);
+    writeStorage(TOKEN_KEY, null);
+    writeStorage(REFRESH_KEY, null);
     setStaff(null);
   }, []);
 

@@ -43,7 +43,7 @@ export default function OpsIndex() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg, alignItems: 'center', justifyContent: 'center' }}>
       <Image source={imageSource} style={styles.logo} resizeMode="contain" />
-      <Text style={{ color: theme.text, fontSize: 28, fontWeight: '800', marginTop: 16 }}>Twin Cakery Ops</Text>
+      <Text style={{ color: theme.text, fontSize: 28, fontWeight: '800', marginTop: 16 }}>Twin Cakery Operations</Text>
       <Text style={{ color: theme.textMuted, marginTop: 4 }}>Today&apos;s work, in your pocket</Text>
     </View>
   );

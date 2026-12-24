@@ -9,17 +9,85 @@ import type {
 } from '@twin-cakery/domain';
 
 export type SupabaseConfig = { url: string; anonKey: string };
+export type AuthTokens = { token: string; refreshToken?: string; expiresAt?: number };
+
+// Kept in memory; each app restores it from storage at boot and passes it to setAuthTokens().
+let authTokens: AuthTokens | null = null;
+let refreshHandler: ((tokens: AuthTokens) => void) | null = null;
+let refreshInFlight: Promise<string | null> | null = null;
+
+export function setAuthTokens(tokens: AuthTokens | null): void {
+  authTokens = tokens;
+}
+export function getAuthTokens(): AuthTokens | null {
+  return authTokens;
+}
+/** The app registers this so a refreshed token is saved back to its session store. */
+export function setAuthRefreshHandler(handler: ((tokens: AuthTokens) => void) | null): void {
+  refreshHandler = handler;
+}
 
 export function createSupabaseApi(config: SupabaseConfig): TwinApi {
-  const base = `${config.url.replace(/\/$/, '')}/functions/v1/api`;
+  const root = config.url.replace(/\/$/, '');
+  const base = `${root}/functions/v1/api`;
+
+  const refreshSession = async (): Promise<string | null> => {
+    if (!authTokens?.refreshToken) return null;
+    if (!refreshInFlight) {
+      refreshInFlight = (async () => {
+        try {
+          const res = await fetch(`${root}/auth/v1/token?grant_type=refresh_token`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', apikey: config.anonKey, authorization: `Bearer ${config.anonKey}` },
+            body: JSON.stringify({ refresh_token: authTokens!.refreshToken }),
+          });
+          if (!res.ok) return null;
+          const data = await res.json().catch(() => null);
+          if (!data?.access_token) return null;
+          const next: AuthTokens = {
+            token: data.access_token as string,
+            refreshToken: (data.refresh_token as string) ?? authTokens!.refreshToken,
+            expiresAt: data.expires_at as number | undefined,
+          };
+          authTokens = next;
+          refreshHandler?.(next);
+          return next.token;
+        } catch {
+          return null;
+        } finally {
+          refreshInFlight = null;
+        }
+      })();
+    }
+    return refreshInFlight;
+  };
+
   const call = async (path: string, init?: RequestInit) => {
-    const response = await fetch(`${base}${path}`, {
-      ...init,
-      headers: { 'content-type': 'application/json', apikey: config.anonKey, authorization: `Bearer ${config.anonKey}`, ...(init?.headers ?? {}) },
-    });
+    const send = () => {
+      const headers: Record<string, string> = {
+        'content-type': 'application/json',
+        apikey: config.anonKey,
+        ...((init?.headers as Record<string, string> | undefined) ?? {}),
+        authorization: `Bearer ${authTokens?.token ?? config.anonKey}`,
+      };
+      return fetch(`${base}${path}`, { ...init, headers });
+    };
+    if (authTokens?.expiresAt && Date.now() / 1000 > authTokens.expiresAt - 30) await refreshSession();
+    let response = await send();
+    if (response.status === 401 && authTokens?.refreshToken) {
+      const fresh = await refreshSession();
+      if (fresh) response = await send();
+    }
     if (!response.ok) {
       const text = await response.text().catch(() => '');
-      throw new Error(text || `Request failed (${response.status})`);
+      let message = text;
+      try {
+        const parsed = JSON.parse(text);
+        message = parsed?.error ?? parsed?.message ?? text;
+      } catch {
+        // plain text error body
+      }
+      throw new Error(message || `Request failed (${response.status})`);
     }
     return response.json();
   };
@@ -62,6 +130,7 @@ export function createSupabaseApi(config: SupabaseConfig): TwinApi {
       arrive: async (orderId) => post('/orders/arrive', { orderId }),
       customRequests: async (customerId) => post('/orders/customRequests', { customerId }),
       submitCustomRequest: async (customerId, input) => post('/orders/submitCustomRequest', { customerId, input }),
+      uploadCustomReference: async (kind, dataUrl) => post('/orders/uploadReference', { kind, dataUrl }),
     },
     payments: {
       start: async (orderId, input, idempotencyKey) => post('/payments/start', { orderId, input, idempotencyKey }),

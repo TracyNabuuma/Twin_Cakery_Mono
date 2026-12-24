@@ -261,22 +261,40 @@ export default function CartScreen() {
 
         <Text style={[styles.section, { color: theme.text, marginTop: 22 }]}>Goes well with</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingBottom: 4 }}>
-          {upsell.map((product) => (
-            <View key={product.id} style={[styles.upsellCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-              <ProductImage image={product.image} label={product.name} height={80} rounded={12} />
-              <Text style={{ color: theme.text, fontSize: 12, fontWeight: '700', marginTop: 6 }} numberOfLines={2}>
-                {product.name}
-              </Text>
-              <Text style={{ color: theme.textMuted, fontSize: 10, marginTop: 2 }}>{stockLabel(product)}</Text>
-              <Text style={{ color: theme.accentText, fontWeight: '700', fontSize: 12, marginTop: 2 }}>{formatUGX(product.basePrice)}</Text>
+          {upsell.map((product) => {
+            const soldOut = product.fulfilment === 'stock' && product.stock !== null && product.stock <= 0;
+            const requiresOptions = product.optionGroups.some((g) => g.mandatory);
+            return (
               <Pressable
+                key={product.id}
                 onPress={() => router.push(`/product/${product.id}`)}
-                style={[styles.upsellAdd, { backgroundColor: theme.primary }]}
+                style={[styles.upsellCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
               >
-                <Text style={{ color: theme.onPrimary, fontSize: 11, fontWeight: '700' }}>+ Add</Text>
+                <ProductImage image={product.image} label={product.name} height={80} rounded={12} />
+                <Text style={{ color: theme.text, fontSize: 12, fontWeight: '700', marginTop: 6 }} numberOfLines={2}>
+                  {product.name}
+                </Text>
+                <Text style={{ color: theme.textMuted, fontSize: 10, marginTop: 2 }}>{stockLabel(product)}</Text>
+                <Text style={{ color: theme.accentText, fontWeight: '700', fontSize: 12, marginTop: 2 }}>{formatUGX(product.basePrice)}</Text>
+                <Pressable
+                  disabled={soldOut}
+                  onPress={(event) => {
+                    event.stopPropagation?.();
+                    if (requiresOptions) router.push(`/product/${product.id}`);
+                    else cart.add(product.id, [], 1);
+                  }}
+                  style={[
+                    styles.upsellAdd,
+                    { backgroundColor: soldOut ? theme.border : theme.primary, opacity: soldOut ? 0.7 : 1 },
+                  ]}
+                >
+                  <Text style={{ color: soldOut ? theme.textMuted : theme.onPrimary, fontSize: 11, fontWeight: '700' }}>
+                    {soldOut ? 'Sold out' : requiresOptions ? 'Choose options' : '+ Add'}
+                  </Text>
+                </Pressable>
               </Pressable>
-            </View>
-          ))}
+            );
+          })}
         </ScrollView>
 
         <View style={[styles.totalCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>

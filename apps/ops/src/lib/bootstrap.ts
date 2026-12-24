@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { NativeModules, Platform } from 'react-native';
-import { configureApi, readEnvBackend } from '@twin-cakery/api-client';
+import { configureApi, readEnvBackend, setAuthRefreshHandler, setAuthTokens } from '@twin-cakery/api-client';
+import { useStaffAuth } from '@/store/auth';
 
 /** On a phone or emulator, 127.0.0.1 points to the device itself, not the PC. */
 function resolveSupabaseUrl(url: string | undefined): string | undefined {
@@ -26,4 +27,20 @@ configureApi({
   storage: AsyncStorage,
   supabaseUrl: resolveSupabaseUrl(process.env.EXPO_PUBLIC_SUPABASE_URL),
   supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
+});
+
+// Send the saved staff session with every API call. Refresh saves the new token back.
+function syncTokens(state: ReturnType<typeof useStaffAuth.getState>) {
+  if (state.token) {
+    setAuthTokens({ token: state.token, refreshToken: state.refreshToken ?? undefined, expiresAt: state.expiresAt ?? undefined });
+  } else {
+    setAuthTokens(null);
+  }
+}
+useStaffAuth.subscribe(syncTokens);
+syncTokens(useStaffAuth.getState());
+setAuthRefreshHandler((tokens) => {
+  const state = useStaffAuth.getState();
+  if (!state.token) return;
+  useStaffAuth.setState({ token: tokens.token, refreshToken: tokens.refreshToken ?? state.refreshToken, expiresAt: tokens.expiresAt ?? state.expiresAt });
 });

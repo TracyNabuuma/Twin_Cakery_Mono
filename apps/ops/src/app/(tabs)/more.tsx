@@ -168,7 +168,7 @@ export default function OpsMoreScreen() {
             router.replace('/login');
           }}
         />
-        <Text style={{ color: theme.textMuted, fontSize: 12, textAlign: 'center' }}>Twin Cakery Ops v1.0.0</Text>
+        <Text style={{ color: theme.textMuted, fontSize: 12, textAlign: 'center' }}>Twin Cakery Operations v1.0.0</Text>
       </ScrollView>
     </View>
   );

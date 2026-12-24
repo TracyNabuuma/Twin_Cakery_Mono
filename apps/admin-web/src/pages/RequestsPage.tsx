@@ -117,6 +117,25 @@ export function RequestsPage() {
                             {request.referencePhotoNames.length > 0 && (
                               <div className="small muted">Photos: {request.referencePhotoNames.join(', ')}</div>
                             )}
+                            {(request.referencePhotos?.length ?? 0) > 0 && (
+                              <div className="small">
+                                {(request.referencePhotos ?? []).map((url, index) => (
+                                  <a key={url} href={url} target="_blank" rel="noreferrer" style={{ marginRight: 8 }}>
+                                    Photo {index + 1}
+                                  </a>
+                                ))}
+                              </div>
+                            )}
+                            {request.referenceAudio && (
+                              <div className="small">
+                                <a href={request.referenceAudio} target="_blank" rel="noreferrer">Audio reference</a>
+                              </div>
+                            )}
+                            {request.referenceVideo && (
+                              <div className="small">
+                                <a href={request.referenceVideo} target="_blank" rel="noreferrer">Video reference</a>
+                              </div>
+                            )}
                           </td>
                           <td>{formatDate(request.neededFor)}</td>
                           <td className="num money">{formatUGX(request.budget)}</td>

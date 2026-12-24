@@ -54,6 +54,8 @@ export type Product = {
   basePrice: number;
   currency: 'UGX';
   image: string | null;
+  /** Extra images shown with the main image in the product details carousel. */
+  images?: string[];
   /** stock = on shelf (ready now); made_to_order = baked to order with leadTimeHours. */
   fulfilment: ProductFulfilment;
   leadTimeHours: number;
@@ -192,6 +194,10 @@ export type CustomerProfile = {
 
 export type AuthSession = {
   token: string;
+  /** Supabase refresh token (real backend only). */
+  refreshToken?: string;
+  /** Unix time in seconds when the access token expires. */
+  expiresAt?: number;
   user: CustomerProfile;
 };
 
@@ -220,6 +226,10 @@ export type CustomCakeRequest = {
   filling: string;
   message: string;
   referencePhotoNames: string[];
+  /** Public storage URLs for up to 2 reference photos, 1 audio and 1 video. */
+  referencePhotos?: string[];
+  referenceAudio?: string | null;
+  referenceVideo?: string | null;
   neededFor: string;
   budget: number;
   notes: string;
@@ -270,6 +280,8 @@ export type Banner = {
   title: string;
   subtitle: string;
   image: string | null;
+  /** Destination for the "Explore" button: an app route (e.g. /menu) or an https URL. */
+  link?: string | null;
   active: boolean;
 };
 

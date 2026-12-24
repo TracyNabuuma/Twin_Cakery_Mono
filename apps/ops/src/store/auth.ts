@@ -5,9 +5,11 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 type AuthState = {
   token: string | null;
+  refreshToken?: string | null;
+  expiresAt?: number | null;
   staff: Staff | null;
   hydrated: boolean;
-  signIn: (token: string, staff: Staff) => void;
+  signIn: (token: string, staff: Staff, refreshToken?: string, expiresAt?: number) => void;
   signOut: () => void;
   markHydrated: () => void;
 };
@@ -16,16 +18,18 @@ export const useStaffAuth = create<AuthState>()(
   persist(
     (set) => ({
       token: null,
+      refreshToken: null,
+      expiresAt: null,
       staff: null,
       hydrated: false,
-      signIn: (token, staff) => set({ token, staff }),
-      signOut: () => set({ token: null, staff: null }),
+      signIn: (token, staff, refreshToken, expiresAt) => set({ token, refreshToken: refreshToken ?? null, expiresAt: expiresAt ?? null, staff }),
+      signOut: () => set({ token: null, refreshToken: null, expiresAt: null, staff: null }),
       markHydrated: () => set({ hydrated: true }),
     }),
     {
       name: 'tc.ops.auth',
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: (state) => ({ token: state.token, staff: state.staff }),
+      partialize: (state) => ({ token: state.token, refreshToken: state.refreshToken, expiresAt: state.expiresAt, staff: state.staff }),
       onRehydrateStorage: () => (state) => state?.markHydrated(),
     },
   ),

@@ -35,7 +35,7 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       const result = await api.auth.staffLogin(code);
-      signIn(result.token, result.staff);
+      signIn(result.token, result.staff, result.refreshToken, result.expiresAt);
       router.replace('/(tabs)/today');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sign-in failed.');

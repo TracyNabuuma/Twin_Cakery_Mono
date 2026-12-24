@@ -12,6 +12,7 @@ import { ProductImage } from '@/components/ui';
 import { Chip, EmptyState } from '@/components/ui';
 import { useFocusEffect, useRefreshControl } from '@/lib/refresh';
 import { useCart } from '@/store/cart';
+import { getCachedCategories, getCachedProducts, setCachedCategories, setCachedProducts } from '@/lib/catalogueCache';
 
 export default function MenuScreen() {
   const { theme } = useTheme();
@@ -25,14 +26,21 @@ export default function MenuScreen() {
   const [search, setSearch] = useState('');
 
   const load = useCallback(async () => {
+    if (products.length === 0 && categories.length === 0) {
+      const [cp, cc] = await Promise.all([getCachedProducts(), getCachedCategories()]);
+      if (cp) setProducts(cp);
+      if (cc) setCategories(cc);
+    }
     try {
       const [cats, list] = await Promise.all([api.catalogue.categories(), api.catalogue.list()]);
       setCategories(cats);
       setProducts(list);
+      void setCachedCategories(cats);
+      void setCachedProducts(list);
     } catch {
       // ignore; keep last good data
     }
-  }, []);
+  }, [products.length, categories.length]);
 
   useFocusEffect(
     useCallback(() => {

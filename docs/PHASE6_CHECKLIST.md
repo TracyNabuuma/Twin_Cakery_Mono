@@ -44,7 +44,8 @@ Date: 18 December 2026
 
 - (none) Docker and Supabase are running now. Live tests and RLS tests pass.
 - Product images: all 17 remote products now have images in the `twin-cakery-images` bucket (uploaded 22 Dec 2026).
-- Remaining: device screen check with `BACKEND=supabase` (customer app).
+- Auth (23 Dec 2026): edge function now uses Supabase Auth (GoTrue) sessions for customers and staff, protects `/admin/*` and `/ops/*`, hashes staff codes, and signs OTP challenges. Remote secrets `AUTH_ADMIN_KEY` and `AUTH_ANON_KEY` are set. The test OTP `1234` is still on while `DEV_AUTH=1`. See `docs/PRODUCTION_AUTH_PLAN.md`.
+- Remaining: real SMS provider (then `DEV_AUTH=0`), customer route ownership checks, and the device screen check with `BACKEND=supabase` (customer app).
 
 ## Commands to resume (copy/paste)
 
